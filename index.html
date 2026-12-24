@@ -461,7 +461,8 @@
   };
 
   function appliquerLiens() {
-  const waUrl = "https://wa.me" + WHATSAPP_NUM + "?text=" + (lang === "fr" ? msgWaFR : msgWaEN);
+  const slash = String.fromCharCode(47);
+const waUrl = "https:" + slash + slash + "wa.me" + slash + WHATSAPP_NUM + "?text=" + (lang === "fr" ? msgWaFR : msgWaEN);
 
     document.getElementById("linkDownloadHero").href = LIEN_TELECHARGEMENT;
     document.getElementById("linkDownloadCard").href = LIEN_TELECHARGEMENT;
