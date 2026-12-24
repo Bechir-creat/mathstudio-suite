@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathStudio Suite — Logiciels de Mathématiques 2D, 3D & Édition</title>
+  <style>
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --green: #16a34a;
+      --amber: #d97706;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 60%, var(--blue) 100%);
+      color: #fff;
+      padding: 18px 24px 72px;
+    }
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand span.badge {
+      background: rgba(255,255,255,0.18);
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .btn-lang {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hero {
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: clamp(1.9rem, 4vw, 2.9rem);
+      font-weight: 800;
+      margin-bottom: 16px;
+      line-height: 1.2;
+    }
+    .hero p {
+      font-size: 1.12rem;
+      color: #dbeafe;
+      max-width: 740px;
+      margin: 0 auto 30px;
+    }
+    .cta-group {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 8px;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 1rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+      cursor: pointer;
+      border: none;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
+    .btn-download { background: #ffffff; color: var(--navy); }
+    .btn-whatsapp { background: var(--green); color: #ffffff; }
+    .btn-outline { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,0.5); }
+
+    main { max-width: 1120px; margin: -40px auto 60px; padding: 0 20px; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+      margin-bottom: 56px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+    .card-icon {
+      width: 48px; height: 48px;
+      border-radius: 10px;
+      background: #eff6ff;
+      color: var(--navy);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+    .card h3 { font-size: 1.25rem; color: var(--navy); margin-bottom: 10px; }
+    .card ul { padding-left: 18px; color: var(--muted); font-size: 0.96rem; }
+    .card li { margin-bottom: 6px; }
+
+    .section-title {
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      margin-bottom: 10px;
+    }
+    .section-sub {
+      text-align: center;
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 36px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 56px;
+    }
+    .step {
+      background: #fff;
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 18px;
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .step strong { display: block; color: var(--navy); margin-bottom: 4px; }
+
+    .pricing {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+    .price-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .price-card.featured {
+      border-color: var(--navy);
+      box-shadow: 0 12px 30px rgba(30, 58, 138, 0.12);
+      position: relative;
+    }
+    .ribbon {
+      position: absolute;
+      top: -13px; right: 20px;
+      background: var(--amber);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .price { font-size: 2rem; font-weight: 800; color: var(--navy); margin: 12px 0; }
+    .price small { font-size: 0.9rem; font-weight: 500; color: var(--muted); }
+    .price-card ul { list-style: none; margin: 16px 0 24px; color: var(--muted); }
+    .price-card li { padding: 6px 0; border-bottom: 1px dashed var(--border); }
+
+    footer {
+      background: var(--navy-dark);
+      color: #cbd5e1;
+      text-align: center;
+      padding: 28px 20px;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="brand">
+      📐 MathStudio Suite <span class="badge">v1.0 • Windows</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-lang" id="btnToggleLang" onclick="basculerLangue()">🇬🇧 English</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h1 data-i18n="hero_title">Créez vos devoirs, figures 2D et solides 3D en quelques minutes</h1>
+    <p data-i18n="hero_sub">
+      La suite logicielle conçue pour les enseignants et élèves de mathématiques : édition scientifique KaTeX, géométrie dynamique plane et géométrie interactive dans l'espace.
+    </p>
+    <div class="cta-group">
+      <a id="linkDownloadHero" href="#" class="btn btn-download" target="_blank">
+        ⬇ <span data-i18n="cta_download">Télécharger l'essai gratuit (15 jours)</span>
+      </a>
+      <a id="linkWhatsappHero" href="#" class="btn btn-whatsapp" target="_blank">
+        💬 <span data-i18n="cta_whatsapp">Commander la Licence Pro (WhatsApp)</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- LES 3 LOGICIELS DU PACK -->
+  <section class="grid-3">
+    <div class="card">
+      <div class="card-icon">∑</div>
+      <h3>EditeurMath</h3>
+      <ul>
+        <li data-i18n="ed_1">Saisie mathématique rapide convertie instantanément en rendu KaTeX professionnel.</li>
+        <li data-i18n="ed_2">Tableaux de variations automatiques, limites, intégrales, matrices et vecteurs.</li>
+        <li data-i18n="ed_3">Insertion directe des figures GeomStudio et EspaceStudio et export PDF prêt à imprimer.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">△</div>
+      <h3>GeomStudio</h3>
+      <ul>
+        <li data-i18n="geo_1">Géométrie plane dynamique : points, droites, cercles, transformations et lieux.</li>
+        <li data-i18n="geo_2">Tracés de courbes représentatives, tangentes, asymptotes et calculs d'aires.</li>
+        <li data-i18n="geo_3">Copie haute résolution (PNG / Presse-papiers) vers vos sujets d'examens.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🧊</div>
+      <h3>EspaceStudio</h3>
+      <ul>
+        <li data-i18n="esp_1">Solides 3D interactifs : Cube, Pavé, Tétraèdre, Pyramide, Prisme, Cylindre, Cône et Sphère.</li>
+        <li data-i18n="esp_2">Sections planes automatiques, plan médiateur, plan perpendiculaire et arêtes cachées.</li>
+        <li data-i18n="esp_3">Interface bilingue FR/EN avec journal KaTeX et capture de zone rectangulaire.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- COMMENT ACTIVER LA LICENCE -->
+  <h2 class="section-title" data-i18n="how_title">Comment obtenir votre Licence Pro ?</h2>
+  <p class="section-sub" data-i18n="how_sub">Une activation simple, permanente et sans abonnement sur votre ordinateur Windows.</p>
+
+  <section class="steps">
+    <div class="step">
+      <strong data-i18n="s1_t">1. Installez la version d'essai</strong>
+      <span data-i18n="s1_d">Téléchargez l'installateur officiel et testez gratuitement les 3 logiciels pendant 15 jours.</span>
+    </div>
+    <div class="step">
+      <strong data-i18n="s2_t">2. Copiez votre Code Machine</strong>
+      <span data-i18n="s2_d">Cliquez sur « Copier code » (format MS-XXXX-XXXX-XXXX) dans la fenêtre d'activation.</span>
+    </div>
+    <div class="step">
+      <strong data-i18n="s3_t">3. Réglez votre licence</strong>
+      <span data-i18n="s3_d">Paiement local (D17, Flouci, virement) ou international (carte bancaire / PayPal).</span>
+    </div>
+    <div class="step">
+      <strong data-i18n="s4_t">4. Débloquez à vie</strong>
+      <span data-i18n="s4_d">Collez votre clé PRO-XXXX-... reçue par WhatsApp ou email : les 3 logiciels sont activés.</span>
+    </div>
+  </section>
+
+  <!-- TARIFS -->
+  <h2 class="section-title" data-i18n="price_title">Tarifs & Licences</h2>
+  <p class="section-sub" data-i18n="price_sub">Choisissez la formule adaptée à votre pratique pédagogique.</p>
+
+  <section class="pricing">
+    <div class="price-card">
+      <div>
+        <h3 data-i18n="p1_name">Évaluation Gratuite</h3>
+        <div class="price">0 TND <small>/ 15 jours</small></div>
+        <ul>
+          <li data-i18n="p1_f1">✔ Accès complet à EditeurMath, GeomStudio et EspaceStudio</li>
+          <li data-i18n="p1_f2">✔ Export PDF et capture de figures 2D/3D</li>
+          <li data-i18n="p1_f3">✔ Compatible Windows 10 / 11 (64 bits)</li>
+        </ul>
+      </div>
+      <a id="linkDownloadCard" href="#" class="btn btn-download" style="border: 2px solid var(--navy); justify-content: center;" target="_blank">
+        ⬇ <span data-i18n="p1_btn">Télécharger maintenant</span>
+      </a>
+    </div>
+
+    <div class="price-card featured">
+      <span class="ribbon" data-i18n="ribbon">OFFRE DE LANCEMENT</span>
+      <div>
+        <h3 data-i18n="p2_name">Licence Enseignant / Étudiant</h3>
+        <div class="price">50 TND <small>(ou 24 € • Licence à vie)</small></div>
+        <ul>
+          <li data-i18n="p2_f1">✔ Activation permanente sur votre PC (sans abonnement)</li>
+          <li data-i18n="p2_f2">✔ Débloque les 3 logiciels simultanément</li>
+          <li data-i18n="p2_f3">✔ Mises à jour mineures v1.x incluses</li>
+          <li data-i18n="p2_f4">✔ Support direct avec l'auteur</li>
+        </ul>
+      </div>
+      <a id="linkWhatsappCard" href="#" class="btn btn-whatsapp" style="justify-content: center;" target="_blank">
+        💬 <span data-i18n="p2_btn">Commander via WhatsApp (D17 / Flouci)</span>
+      </a>
+    </div>
+
+    <div class="price-card">
+      <div>
+        <h3 data-i18n="p3_name">Licence Établissement (15 postes)</h3>
+        <div class="price">450 TND <small>(ou 180 € • Multi-postes)</small></div>
+        <ul>
+          <li data-i18n="p3_f1">✔ Équipement complet des salles informatiques et enseignants</li>
+          <li data-i18n="p3_f2">✔ Clés d'activation dédiées pour 15 ordinateurs</li>
+          <li data-i18n="p3_f3">✔ Attestation et facture pour lycée ou centre privé</li>
+        </ul>
+      </div>
+      <a id="linkGumroadCard" href="#" class="btn btn-download" style="background: var(--navy); color: #fff; justify-content: center;" target="_blank">
+        🌐 <span data-i18n="p3_btn">Commander en ligne / Devis</span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 <strong>MathStudio Suite</strong> — Conçu par Bechir (Siliana, Tunisie). Tous droits réservés.</p>
+</footer>
+
+<script>
+  // =========================================================================
+  // PERSONNALISEZ CES 3 LIENS AVANT DE PUBLIER VOTRE PAGE :
+  // =========================================================================
+  const WHATSAPP_NUM = "21698582245"; // Remplacez par votre numéro WhatsApp (ex: 21698123456)
+  const LIEN_TELECHARGEMENT = "https://github.com";
+  const LIEN_GUMROAD = "https://gumroad.com";
+
+  const msgWaFR = encodeURIComponent("Bonjour, je souhaite commander une licence Pro MathStudio Suite. Voici mon Code Machine : ");
+  const msgWaEN = encodeURIComponent("Hello, I would like to order a MathStudio Suite Pro license. Here is my Machine Code: ");
+
+  let lang = "fr";
+
+  const textes = {
+    fr: {
+      btn_lang: "🇬🇧 English",
+      hero_title: "Créez vos devoirs, figures 2D et solides 3D en quelques minutes",
+      hero_sub: "La suite logicielle conçue pour les enseignants et élèves de mathématiques : édition scientifique KaTeX, géométrie dynamique plane et géométrie interactive dans l'espace.",
+      cta_download: "Télécharger l'essai gratuit (15 jours)",
+      cta_whatsapp: "Commander la Licence Pro (WhatsApp)",
+      ed_1: "Saisie mathématique rapide convertie instantanément en rendu KaTeX professionnel.",
+      ed_2: "Tableaux de variations automatiques, limites, intégrales, matrices et vecteurs.",
+      ed_3: "Insertion directe des figures GeomStudio et EspaceStudio et export PDF prêt à imprimer.",
+      geo_1: "Géométrie plane dynamique : points, droites, cercles, transformations et lieux.",
+      geo_2: "Tracés de courbes représentatives, tangentes, asymptotes et calculs d'aires.",
+      geo_3: "Copie haute résolution (PNG / Presse-papiers) vers vos sujets d'examens.",
+      esp_1: "Solides 3D interactifs : Cube, Pavé, Tétraèdre, Pyramide, Prisme, Cylindre, Cône et Sphère.",
+      esp_2: "Sections planes automatiques, plan médiateur, plan perpendiculaire et arêtes cachées.",
+      esp_3: "Interface bilingue FR/EN avec journal KaTeX et capture de zone rectangulaire.",
+      how_title: "Comment obtenir votre Licence Pro ?",
+      how_sub: "Une activation simple, permanente et sans abonnement sur votre ordinateur Windows.",
+      s1_t: "1. Installez la version d'essai",
+      s1_d: "Téléchargez l'installateur officiel et testez gratuitement les 3 logiciels pendant 15 jours.",
+      s2_t: "2. Copiez votre Code Machine",
+      s2_d: "Cliquez sur « Copier code » (format MS-XXXX-XXXX-XXXX) dans la fenêtre d'activation.",
+      s3_t: "3. Réglez votre licence",
+      s3_d: "Paiement local (D17, Flouci, virement) ou international (carte bancaire / PayPal).",
+      s4_t: "4. Débloquez à vie",
+      s4_d: "Collez votre clé PRO-XXXX-... reçue par WhatsApp ou email : les 3 logiciels sont activés.",
+      price_title: "Tarifs & Licences",
+      price_sub: "Choisissez la formule adaptée à votre pratique pédagogique.",
+      ribbon: "OFFRE DE LANCEMENT",
+      p1_name: "Évaluation Gratuite",
+      p1_f1: "✔ Accès complet à EditeurMath, GeomStudio et EspaceStudio",
+      p1_f2: "✔ Export PDF et capture de figures 2D/3D",
+      p1_f3: "✔ Compatible Windows 10 / 11 (64 bits)",
+      p1_btn: "Télécharger maintenant",
+      p2_name: "Licence Enseignant / Étudiant",
+      p2_f1: "✔ Activation permanente sur votre PC (sans abonnement)",
+      p2_f2: "✔ Débloque les 3 logiciels simultanément",
+      p2_f3: "✔ Mises à jour mineures v1.x incluses",
+      p2_f4: "✔ Support direct avec l'auteur",
+      p2_btn: "Commander via WhatsApp (D17 / Flouci)",
+      p3_name: "Licence Établissement (15 postes)",
+      p3_f1: "✔ Équipement complet des salles informatiques et enseignants",
+      p3_f2: "✔ Clés d'activation dédiées pour 15 ordinateurs",
+      p3_f3: "✔ Attestation et facture pour lycée ou centre privé",
+      p3_btn: "Commander en ligne / Devis"
+    },
+    en: {
+      btn_lang: "🇫🇷 Français",
+      hero_title: "Create worksheets, 2D figures and 3D solids in minutes",
+      hero_sub: "The all-in-one desktop suite for math teachers and students: fast KaTeX scientific typesetting, dynamic 2D geometry, and interactive 3D space geometry.",
+      cta_download: "Download Free Trial (15 Days)",
+      cta_whatsapp: "Order Pro License (WhatsApp)",
+      ed_1: "Fast math typing instantly rendered in publication-grade KaTeX.",
+      ed_2: "Automated variation tables, limits, integrals, matrices, and vectors.",
+      ed_3: "One-click insertion of GeomStudio & EspaceStudio figures and clean PDF export.",
+      geo_1: "Dynamic 2D plane geometry: points, lines, circles, transformations, and loci.",
+      geo_2: "Function plotting, tangents, asymptotes, and definite integral area shading.",
+      geo_3: "High-DPI copy to clipboard for exams, slides, and handouts.",
+      esp_1: "Interactive 3D solids: Cube, Cuboid, Tetrahedron, Pyramid, Prism, Cylinder, Cone & Sphere.",
+      esp_2: "Automatic plane cross-sections, perpendicular bisector planes, and dynamic hidden edges.",
+      esp_3: "Bilingual FR/EN interface with live KaTeX log and rectangular region capture.",
+      how_title: "How to activate your Pro License",
+      how_sub: "Simple, perpetual, one-time activation on your Windows PC — no subscription.",
+      s1_t: "1. Install the Free Trial",
+      s1_d: "Download the Windows installer and test all 3 applications free for 15 days.",
+      s2_t: "2. Copy your Machine Code",
+      s2_d: "Click 'Copy Code' (format MS-XXXX-XXXX-XXXX) in the activation dialog.",
+      s3_t: "3. Complete payment",
+      s3_d: "Pay via international card / PayPal (Gumroad) or local transfer.",
+      s4_t: "4. Unlock for life",
+      s4_d: "Paste your PRO-XXXX-... activation key to unlock all 3 apps permanently.",
+      price_title: "Pricing & Licenses",
+      price_sub: "Choose the plan that fits your classroom or institution.",
+      ribbon: "LAUNCH OFFER",
+      p1_name: "Free Evaluation",
+      p1_f1: "✔ Full access to EditeurMath, GeomStudio, and EspaceStudio",
+      p1_f2: "✔ PDF export and 2D/3D figure capture",
+      p1_f3: "✔ Compatible with Windows 10 / 11 (64-bit)",
+      p1_btn: "Download Now",
+      p2_name: "Teacher / Student License",
+      p2_f1: "✔ Lifetime activation on your PC (no recurring fees)",
+      p2_f2: "✔ Unlocks all 3 applications simultaneously",
+      p2_f3: "✔ All v1.x updates included",
+      p2_f4: "✔ Direct support from the author",
+      p2_btn: "Order via WhatsApp",
+      p3_name: "School / Institution (15 Seats)",
+      p3_f1: "✔ Equip computer labs and math department faculty",
+      p3_f2: "✔ Dedicated activation keys for 15 computers",
+      p3_f3: "✔ Official invoice for schools and training centers",
+      p3_btn: "Order Online / Request Quote"
+    }
+  };
+
+  function appliquerLiens() {
+  const waUrl = "https://wa.me" + WHATSAPP_NUM + "?text=" + (lang === "fr" ? msgWaFR : msgWaEN);
+
+    document.getElementById("linkDownloadHero").href = LIEN_TELECHARGEMENT;
+    document.getElementById("linkDownloadCard").href = LIEN_TELECHARGEMENT;
+    document.getElementById("linkWhatsappHero").href = waUrl;
+    document.getElementById("linkWhatsappCard").href = waUrl;
+    document.getElementById("linkGumroadCard").href = LIEN_GUMROAD;
+  }
+
+  function basculerLangue() {
+    lang = (lang === "fr") ? "en" : "fr";
+    document.documentElement.lang = lang;
+    document.getElementById("btnToggleLang").textContent = textes[lang].btn_lang;
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (textes[lang][k]) el.textContent = textes[lang][k];
+    });
+    appliquerLiens();
+  }
+
+  appliquerLiens();
+</script>
+</body>
+</html>
