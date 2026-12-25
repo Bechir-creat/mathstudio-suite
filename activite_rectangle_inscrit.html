@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activité Interactive — Aire maximale d'un rectangle inscrit (2ᵉ Sec.)</title>
+  <link rel="stylesheet" href="katex/katex.min.css" />
+  <script defer src="katex/katex.min.js"></script>
+  <script defer src="katex/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <style>
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --amber: #d97706;
+      --green: #16a34a;
+      --red: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --scale-font: 1rem;
+    }
+    body.mode-classe { --scale-font: 1.22rem; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--scale-font);
+      line-height: 1.6;
+      padding-bottom: 50px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .meta-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .tag {
+      background: rgba(255,255,255,0.18);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    header h1 { font-size: 1.45rem; font-weight: 800; }
+    .toolbar-classe { display: flex; gap: 10px; align-items: center; }
+    .btn-tool {
+      background: #fff;
+      color: var(--navy);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+    .btn-tool.active { background: var(--amber); color: #fff; }
+
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    h2 { color: var(--navy-dark); font-size: 1.3rem; margin-bottom: 12px; }
+
+    .control-bar {
+      background: #eff6ff;
+      border: 2px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .slider-group { flex: 1; min-width: 260px; }
+    .slider-group label { font-weight: 800; color: var(--navy); display: block; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .readout { display: flex; gap: 14px; flex-wrap: wrap; }
+    .metric {
+      background: #fff;
+      border: 1px solid #93c5fd;
+      border-radius: 10px;
+      padding: 9px 15px;
+      text-align: center;
+      min-width: 145px;
+    }
+    .metric > span { display: block; font-size: 0.82rem; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
+    .metric strong { font-size: 1.18rem; color: var(--navy); }
+
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 20px;
+    }
+    .canvas-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fafafa;
+      text-align: center;
+    }
+    .canvas-box h4 { color: var(--navy); font-size: 0.98rem; margin-bottom: 8px; }
+    canvas {
+      width: 100%;
+      height: 300px;
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .conjecture-box {
+      background: #fefce8;
+      border-left: 5px solid var(--amber);
+      padding: 16px 20px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .qcm-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+    .qcm-title { font-weight: 700; margin-bottom: 10px; color: var(--navy-dark); }
+    .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .opt-btn:hover { border-color: var(--blue); background: #eff6ff; }
+    .opt-btn.correct { border-color: var(--green); background: #dcfce7; font-weight: 700; }
+    .opt-btn.wrong { border-color: var(--red); background: #fee2e2; }
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback.ok { background: #dcfce7; color: #14532d; border-left: 4px solid var(--green); }
+    .feedback.err { background: #fef2f2; color: #7f1d1d; border-left: 4px solid var(--red); }
+
+    .btn-reveal {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.98rem;
+    }
+    #blocDemonstration { display: none; margin-top: 18px; border-top: 2px dashed var(--border); padding-top: 18px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="meta-tags">
+      <span class="tag">2ᵉ Année Secondaire</span>
+      <span class="tag">Optimisation • Trinôme du 2ᵈ degré</span>
+      <span class="tag">Support de Classe Interactif</span>
+    </div>
+    <h1>Optimisation : Aire maximale d'un rectangle inscrit sous une droite</h1>
+  </div>
+  <div class="toolbar-classe">
+    <a href="banque.html" class="btn-tool">← Banque d'Activités</a>
+    <button class="btn-tool" id="btnModeClasse" onclick="toggleModeClasse()">🖥️ Mode Vidéoprojecteur (Classe)</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="card">
+    <span class="step-badge">Situation-problème</span>
+    <p>
+      Soit $OAB$ un triangle rectangle en $O$ tel que $OA = 8\text{ cm}$ et $OB = 6\text{ cm}$.
+      On considère un point mobile $M$ sur le segment $[OA]$ et on pose $OM = x$ (en cm).
+      On construit le rectangle $OMNP$ tel que $P \in [OB]$ et $N \in [AB]$.
+    </p>
+    <p style="margin-top: 8px; font-weight: 700; color: var(--navy);">
+      Problème : Où placer le point $M$ sur $[OA]$ pour que l'aire $\mathcal{A}(x)$ du rectangle $OMNP$ soit maximale ?
+    </p>
+  </section>
+
+  <!-- TEMPS 1 : DOUBLE REGISTRE -->
+  <section class="card">
+    <span class="step-badge">Temps 1 • Expérimentation & Coordination des registres</span>
+    <h2>Observer simultanément la déformation du rectangle et la parabole représentative</h2>
+
+    <div class="control-bar">
+      <div class="slider-group">
+        <label for="sliderX">Position du point $M$ : $OM = x =$ <span id="lblX" style="color: var(--blue);">2.00</span>$\text{ cm}$ &nbsp; ($0 < x < 8$)</label>
+        <input type="range" id="sliderX" min="0.10" max="7.90" step="0.10" value="2.00" oninput="dessinerTout()" />
+      </div>
+      <div class="readout">
+        <div class="metric">
+          <span>Largeur $OM$</span>
+          <strong>$x =$ <span id="valL">2.00</span>$\text{ cm}$</strong>
+        </div>
+        <div class="metric">
+          <span>Hauteur $MN$</span>
+          <strong>$y =$ <span id="valH">4.50</span>$\text{ cm}$</strong>
+        </div>
+        <div class="metric" style="border-color: var(--teal); background: #f0fdfa;">
+          <span>Aire du rectangle</span>
+          <strong style="color: var(--teal);">$\mathcal{A}(x) =$ <span id="valAire">9.00</span>$\text{ cm}^2$</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas-grid">
+      <div class="canvas-box">
+        <h4>1. Registre géométrique plan (Rectangle $OMNP$)</h4>
+        <canvas id="cvGeom" width="480" height="300"></canvas>
+      </div>
+      <div class="canvas-box">
+        <h4>2. Registre graphique (Courbe $\mathcal{C}_{\mathcal{A}}$ sur $]0 ; 8[$)</h4>
+        <canvas id="cvCourbe" width="480" height="300"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEMPS 2 : CONJECTURE -->
+  <section class="card">
+    <span class="step-badge">Temps 2 • Formulation de la conjecture</span>
+    <div class="conjecture-box">
+      <div>
+        <strong>Observation en classe :</strong> Déplacez le point $M$ et observez l'aire $\mathcal{A}(x)$.
+        Pour quelle position particulière de $M$ sur $[OA]$ l'aire du rectangle semble-t-elle maximale ?
+      </div>
+      <button class="btn-tool" style="background: var(--amber); color: #fff;" onclick="placerAuMilieu()">🎯 Placer $M$ au milieu de $[OA]$ ($x = 4$)</button>
+    </div>
+  </section>
+  <!-- TEMPS 3 : QCM DIAGNOSTIQUE -->
+  <section class="card">
+    <span class="step-badge">Temps 3 • Modélisation & QCM Diagnostique</span>
+    <h2>Vérifier les étapes du raisonnement algébrique</h2>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 1 — À l'aide du théorème de Thalès dans le triangle $OAB$, quelle est la hauteur $MN$ en fonction de $x$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 1, true, 'Exact ! Comme (MN) // (OB), le théorème de Thalès donne MN / OB = AM / OA = (8 - x) / 8, d’où MN = 6(8 - x)/8 = 6 - (3/4)x.')">$MN = 6 - \dfrac{3}{4}x$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 1, false, 'Attention : lorsque x augmente (M se rapproche de A), la hauteur MN diminue !')">$MN = \dfrac{3}{4}x$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 1, false, 'Vérifiez le rapport de Thalès : OB / OA = 6 / 8 = 3 / 4 (et non 4 / 3).')">$MN = 6 - \dfrac{4}{3}x$</button>
+      </div>
+      <div class="feedback" id="fb1"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 2 — Quelle est l'expression de l'aire $\mathcal{A}(x) = OM \times MN$ du rectangle $OMNP$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 2, false, 'Vous avez écrit le demi-périmètre x + MN au lieu de l’aire x × MN !')">$\mathcal{A}(x) = \dfrac{1}{4}x + 6$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 2, true, 'Parfait ! A(x) = x(6 - (3/4)x) = -(3/4)x² + 6x, qui est un trinôme du second degré avec a = -3/4 < 0.')">$\mathcal{A}(x) = -\dfrac{3}{4}x^2 + 6x$</button>
+      </div>
+      <div class="feedback" id="fb2"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 3 — Quelle est la forme canonique de $\mathcal{A}(x)$ permettant de conclure sans dériver ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 3, true, 'Bravo ! -(3/4)(x - 4)² + 12 = -(3/4)(x² - 8x + 16) + 12 = -(3/4)x² + 6x - 12 + 12 = -(3/4)x² + 6x. Comme -(3/4)(x - 4)² ≤ 0, le maximum vaut 12 cm² en x = 4.')">$\mathcal{A}(x) = -\dfrac{3}{4}(x - 4)^2 + 12$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 3, false, 'Développez -(3/4)(x - 4)² + 16 : vous obtiendriez +4 à la fin au lieu de 0.')">$\mathcal{A}(x) = -\dfrac{3}{4}(x - 4)^2 + 16$</button>
+      </div>
+      <div class="feedback" id="fb3"></div>
+    </div>
+  </section>
+
+  <!-- TEMPS 4 : INSTITUTIONNALISATION -->
+  <section class="card">
+    <span class="step-badge">Temps 4 • Institutionnalisation & Démonstration rédigée</span>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <h2 style="margin: 0;">Synthèse mathématique complète (Rédaction type 2ᵉ Sec.)</h2>
+      <button class="btn-reveal" id="btnReveal" onclick="toggleDemonstration()">👁️ Afficher la démonstration complète</button>
+    </div>
+
+    <div id="blocDemonstration">
+      <p><strong>1. Expression de la hauteur $MN$ :</strong> Dans le triangle $OAB$, $M \in [OA]$, $N \in [AB]$ et $(MN) \parallel (OB)$ car $OMNP$ est un rectangle. D'après le théorème de Thalès :</p>
+      <p>$$\dfrac{MN}{OB} = \dfrac{AM}{OA} \iff \dfrac{MN}{6} = \dfrac{8 - x}{8} \iff MN = \dfrac{3}{4}(8 - x) = 6 - \dfrac{3}{4}x$$</p>
+
+      <p style="margin-top: 8px;"><strong>2. Aire du rectangle et mise sous forme canonique :</strong> Pour tout $x \in ]0 ; 8[$,</p>
+      <p>$$\mathcal{A}(x) = OM \times MN = x\left(6 - \dfrac{3}{4}x\right) = -\dfrac{3}{4}x^2 + 6x = -\dfrac{3}{4}(x^2 - 8x) = -\dfrac{3}{4}\left[(x - 4)^2 - 16\right] = -\dfrac{3}{4}(x - 4)^2 + 12$$</p>
+
+      <p style="background: #f0fdfa; border-left: 4px solid var(--teal); padding: 12px 16px; border-radius: 6px; margin-top: 10px;">
+        <strong>Conclusion :</strong> Pour tout $x \in ]0 ; 8[$, $-\dfrac{3}{4}(x - 4)^2 \le 0$, donc $\mathcal{A}(x) \le 12$, avec égalité si et seulement si $x = 4$.<br />
+        L'aire du rectangle $OMNP$ est maximale lorsque <strong>$M$ est le milieu de $[OA]$</strong> ($x = 4\text{ cm}$), et cette aire maximale vaut <strong>$12\text{ cm}^2$</strong> (soit exactement la moitié de l'aire du triangle $OAB$).
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function hauteur(x) {
+    return 6.0 - 0.75 * x;
+  }
+
+  function aire(x) {
+    return x * hauteur(x);
+  }
+
+  function dessinerGeom(x) {
+    const cv = document.getElementById("cvGeom");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    const ox = 65, oy = 255, sc = 42;
+    const toX = (u) => ox + u * sc;
+    const toY = (v) => oy - v * sc;
+
+    // Axes
+    ctx.strokeStyle = "#64748b";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(ox, 20); ctx.lineTo(ox, oy); ctx.lineTo(440, oy);
+    ctx.stroke();
+
+    // Triangle OAB
+    ctx.fillStyle = "rgba(219, 234, 254, 0.45)";
+    ctx.strokeStyle = "#1e3a8a";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(0));
+    ctx.lineTo(toX(8), toY(0));
+    ctx.lineTo(toX(0), toY(6));
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Rectangle OMNP
+    const y = hauteur(x);
+    ctx.fillStyle = "rgba(15, 118, 110, 0.32)";
+    ctx.strokeStyle = "#0f766e";
+    ctx.lineWidth = 2.6;
+    ctx.fillRect(toX(0), toY(y), x * sc, y * sc);
+    ctx.strokeRect(toX(0), toY(y), x * sc, y * sc);
+
+    // Points & Étiquettes
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 13px Segoe UI";
+    ctx.fillText("O", ox - 16, oy + 16);
+    ctx.fillText("A(8)", toX(8) - 12, oy + 18);
+    ctx.fillText("B(6)", ox - 32, toY(6) + 5);
+
+    ctx.fillStyle = "#dc2626";
+    ctx.fillText("M", toX(x) - 5, oy + 18);
+    ctx.fillText("N", toX(x) + 8, toY(y) - 6);
+    ctx.fillText("P", ox - 18, toY(y) + 4);
+  }
+
+  function dessinerCourbe(xCourant) {
+    const cv = document.getElementById("cvCourbe");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    const padL = 44, padR = 20, padT = 24, padB = 34;
+    const W = cv.width - padL - padR;
+    const H = cv.height - padT - padB;
+
+    const toPxX = (x) => padL + (x / 8.0) * W;
+    const toPxY = (y) => padT + H - (y / 14.0) * H;
+
+    // Grille
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    for (let gx = 1; gx <= 8; gx++) {
+      ctx.beginPath(); ctx.moveTo(toPxX(gx), padT); ctx.lineTo(toPxX(gx), padT + H); ctx.stroke();
+    }
+    for (let gy = 3; gy <= 12; gy += 3) {
+      ctx.beginPath(); ctx.moveTo(padL, toPxY(gy)); ctx.lineTo(padL + W, toPxY(gy)); ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + H); ctx.lineTo(padL + W, padT + H);
+    ctx.stroke();
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "11px Segoe UI";
+    ctx.textAlign = "center";
+    for (let gx = 0; gx <= 8; gx += 2) ctx.fillText(gx.toString(), toPxX(gx), padT + H + 15);
+    ctx.textAlign = "right";
+    for (let gy = 0; gy <= 12; gy += 3) ctx.fillText(gy.toString(), padL - 6, toPxY(gy) + 4);
+
+    // Parabole A(x)
+    ctx.strokeStyle = "#2563eb";
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    for (let t = 0; t <= 8.0; t += 0.08) {
+      const px = toPxX(t), py = toPxY(aire(t));
+      if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Point mobile
+    const mx = toPxX(xCourant);
+    const my = toPxY(aire(xCourant));
+
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "#d97706";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(mx, padT + H); ctx.lineTo(mx, my);
+    ctx.moveTo(padL, my); ctx.lineTo(mx, my);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath();
+    ctx.arc(mx, my, 6, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function dessinerTout() {
+    const x = parseFloat(document.getElementById("sliderX").value);
+    document.getElementById("lblX").textContent = x.toFixed(2);
+    document.getElementById("valL").textContent = x.toFixed(2);
+    document.getElementById("valH").textContent = hauteur(x).toFixed(2);
+    document.getElementById("valAire").textContent = aire(x).toFixed(2);
+
+    dessinerGeom(x);
+    dessinerCourbe(x);
+  }
+
+  function placerAuMilieu() {
+    document.getElementById("sliderX").value = "4.00";
+    dessinerTout();
+  }
+
+  function toggleModeClasse() {
+    document.body.classList.toggle("mode-classe");
+    const btn = document.getElementById("btnModeClasse");
+    btn.classList.toggle("active");
+    btn.textContent = document.body.classList.contains("mode-classe")
+      ? "🖥️ Quitter Mode Vidéoprojecteur"
+      : "🖥️ Mode Vidéoprojecteur (Classe)";
+  }
+
+  function verifierQCM(btn, numQ, estCorrect, message) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("correct", "wrong"));
+    btn.classList.add(estCorrect ? "correct" : "wrong");
+
+    const fb = document.getElementById("fb" + numQ);
+    fb.style.display = "block";
+    fb.className = "feedback " + (estCorrect ? "ok" : "err");
+    fb.textContent = (estCorrect ? "✔ " : "✖ ") + message;
+  }
+
+  function toggleDemonstration() {
+    const bloc = document.getElementById("blocDemonstration");
+    const btn = document.getElementById("btnReveal");
+    const visible = (bloc.style.display === "block");
+    bloc.style.display = visible ? "none" : "block";
+    btn.textContent = visible
+      ? "👁️ Afficher la démonstration complète"
+      : "🙈 Masquer la démonstration";
+    if (!visible && window.renderMathInElement) {
+      renderMathInElement(bloc, {delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}]});
+    }
+  }
+
+  dessinerTout();
+</script>
+</body>
+</html>
