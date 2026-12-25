@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banque d'Activités Didactiques — Mathématiques (Collège & Secondaire)</title>
+  <style>
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --amber: #d97706;
+      --green: #16a34a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --scale-font: 1rem;
+    }
+    body.mode-classe { --scale-font: 1.18rem; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--scale-font);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 60%, var(--blue) 100%);
+      color: #fff;
+      padding: 20px 28px 42px;
+    }
+    .top-bar {
+      max-width: 1200px;
+      margin: 0 auto 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn-nav {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: 1px solid rgba(255,255,255,0.3);
+      cursor: pointer;
+    }
+    .btn-nav:hover { background: rgba(255,255,255,0.26); }
+    .btn-nav.active { background: var(--amber); border-color: var(--amber); }
+
+    .hero { max-width: 920px; margin: 0 auto; text-align: center; }
+    .hero h1 { font-size: clamp(1.7rem, 3.5vw, 2.5rem); font-weight: 800; margin-bottom: 10px; }
+    .hero p { color: #dbeafe; font-size: 1.05rem; max-width: 760px; margin: 0 auto; }
+
+    .container { max-width: 1200px; margin: -24px auto 0; padding: 0 20px; }
+
+    /* PANNEAU DE FILTRES */
+    .filter-panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      margin-bottom: 28px;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .filter-row:last-child { margin-bottom: 0; }
+    .filter-label {
+      font-weight: 800;
+      color: var(--navy);
+      min-width: 110px;
+      font-size: 0.92rem;
+    }
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover { border-color: var(--blue); background: #eff6ff; }
+    .chip.selected { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .chip.dom.selected { background: var(--teal); border-color: var(--teal); }
+
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 9px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .counter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* GRILLE DES ACTIVITÉS */
+    .grid-act {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 22px;
+    }
+    .act-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .act-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1); }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .b-niv { background: #eff6ff; color: var(--navy); font-weight: 700; font-size: 0.78rem; padding: 3px 10px; border-radius: 6px; }
+    .b-dom { background: #f0fdfa; color: var(--teal); font-weight: 700; font-size: 0.78rem; padding: 3px 10px; border-radius: 6px; }
+    .b-free { background: #dcfce7; color: #166534; font-weight: 800; font-size: 0.76rem; padding: 3px 10px; border-radius: 6px; margin-left: auto; }
+    .b-pack { background: #fef3c7; color: #92400e; font-weight: 800; font-size: 0.76rem; padding: 3px 10px; border-radius: 6px; margin-left: auto; }
+
+    .act-card h3 { color: var(--navy-dark); font-size: 1.18rem; margin-bottom: 8px; }
+    .act-card p { color: var(--muted); font-size: 0.94rem; margin-bottom: 14px; }
+    .act-didactique {
+      background: #f8fafc;
+      border-left: 3px solid var(--blue);
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      color: #334155;
+      border-radius: 4px;
+      margin-bottom: 16px;
+    }
+    .btn-open {
+      display: block;
+      text-align: center;
+      background: var(--navy);
+      color: #fff;
+      text-decoration: none;
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .btn-open:hover { background: var(--blue); }
+    .btn-open.pack-btn { background: var(--amber); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="top-bar">
+    <a href="index.html" class="btn-nav">← Retour à l'accueil & Logiciels</a>
+    <button class="btn-nav" id="btnModeClasse" onclick="toggleModeClasse()">🖥️ Mode Vidéoprojecteur (Classe)</button>
+  </div>
+  <div class="hero">
+    <h1>📚 Banque d'Activités Didactiques & Interactives</h1>
+    <p>
+      Situations-problèmes vidéoprojetables pour la classe et parcours d'apprentissage autonome : coordination des registres sémiotiques, QCM diagnostiques d'erreurs et synthèses rédigées.
+    </p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- FILTRES -->
+  <section class="filter-panel">
+    <div class="filter-row">
+      <span class="filter-label">Niveau :</span>
+      <button class="chip niv selected" onclick="filtrerNiveau('TOUS', this)">Tous les niveaux</button>
+      <button class="chip niv" onclick="filtrerNiveau('College', this)">Collège (7ᵉ–9ᵉ)</button>
+      <button class="chip niv" onclick="filtrerNiveau('2e', this)">2ᵉ Secondaire</button>
+      <button class="chip niv" onclick="filtrerNiveau('3e', this)">3ᵉ Secondaire</button>
+      <button class="chip niv" onclick="filtrerNiveau('Bac', this)">4ᵉ / Baccalauréat</button>
+    </div>
+
+    <div class="filter-row">
+      <span class="filter-label">Domaine :</span>
+      <button class="chip dom selected" onclick="filtrerDomaine('TOUS', this)">Tous les domaines</button>
+      <button class="chip dom" onclick="filtrerDomaine('Analyse', this)">Analyse</button>
+      <button class="chip dom" onclick="filtrerDomaine('Optimisation', this)">Optimisation (Max/Min)</button>
+      <button class="chip dom" onclick="filtrerDomaine('Lieux', this)">Lieux géométriques</button>
+      <button class="chip dom" onclick="filtrerDomaine('Espace', this)">Géométrie dans l'espace</button>
+    </div>
+
+    <div class="filter-row">
+      <span class="filter-label">Recherche :</span>
+      <input type="text" id="inputRecherche" class="search-input"
+             placeholder="Rechercher un concept (ex. tangente, volume, trace, limite, dérivée...)"
+             oninput="afficherCatalogue()" />
+    </div>
+  </section>
+
+  <div class="counter-bar">
+    <span id="lblCompteur">3 activités affichées</span>
+    <span>Outils intégrés : EditeurMath • GeomStudio • EspaceStudio • AnalyseStudio</span>
+  </div>
+
+  <!-- GRILLE DES ACTIVITÉS -->
+  <section class="grid-act" id="grilleActivites"></section>
+
+</div>
+
+<script>
+  // =========================================================================
+  // CATALOGUE DE VOTRE BANQUE D'ACTIVITÉS
+  // Pour ajouter une nouvelle activité, ajoutez simplement un bloc { ... } ici :
+  // =========================================================================
+  const ACTIVITES = [
+    {
+      titre: "La boîte sans couvercle de volume maximal",
+      niveauCode: "3e",
+      niveauLabel: "3ᵉ Année Secondaire",
+      domaineCode: "Optimisation",
+      domaineLabel: "Optimisation & Dérivation",
+      acces: "gratuit",
+      description: "Modélisation du volume V(x) = x(16-2x)(10-2x), coordination simultanée entre le patron 2D, la boîte 3D et la courbe représentative.",
+      objectifDidactique: "Obstacle ciblé : prise en compte de la contrainte géométrique x ∈ ]0 ; 5[ et rejet de la racine extérieure.",
+      lien: "activite_boite_optimisation.html",
+      texteBouton: "▶ Ouvrir l'activité interactive"
+    },
+    {
+      titre: "Lieu géométrique du milieu d'un segment glissant",
+      niveauCode: "2e",
+      niveauLabel: "2ᵉ & 3ᵉ Année Secondaire",
+      domaineCode: "Lieux",
+      domaineLabel: "Géométrie • Lieux géométriques",
+      acces: "gratuit",
+      description: "Expérimentation par trace dynamique (simulation GeomStudio) du milieu d'un segment de longueur fixe glissant sur deux axes perpendiculaires.",
+      objectifDidactique: "Obstacle ciblé : distinction entre condition nécessaire (cercle entier) et réciproque (quart de cercle).",
+      lien: "activite_lieu_echelle.html",
+      texteBouton: "▶ Ouvrir l'activité interactive"
+    },
+    {
+      titre: "Approche dynamique du nombre dérivé f'(a) et de la tangente",
+      niveauCode: "3e",
+      niveauLabel: "3ᵉ Année & Baccalauréat",
+      domaineCode: "Analyse",
+      domaineLabel: "Analyse • Dérivabilité",
+      acces: "gratuit",
+      description: "Faire tendre l'accroissement h vers 0⁺ et 0⁻ pour observer la position limite de la sécante (AM) et la linéarité locale via une loupe.",
+objectifDidactique: "Obstacle ciblé : dépasser la vision statique de la tangente et lever la forme indéterminée 0/0.",
+lien: "activite_nombre_derive.html",
+texteBouton: "▶ Ouvrir l'activité interactive"
+},
+{
+titre: "Aire maximale d'un rectangle inscrit sous une droite",
+niveauCode: "2e",
+niveauLabel: "2ᵉ Année Secondaire",
+domaineCode: "Optimisation",
+domaineLabel: "Optimisation • 2ᵈ degré",
+acces: "pack",
+description: "Déformation dynamique d'un rectangle inscrit dans un triangle rectangle et recherche du sommet de la parabole associée.",
+objectifDidactique: "Articulation entre registre géométrique plan et forme canonique d'un trinôme du second degré.",
+lien: "index.html#tarifs",
+texteBouton: "🔒 Disponible dans le Pack Révision"
+},
+{
+titre: "Sections planes d'un cube et d'un tétraèdre (3D)",
+niveauCode: "Bac",
+niveauLabel: "4ᵉ Année / Baccalauréat",
+domaineCode: "Espace",
+domaineLabel: "Géométrie dans l'espace",
+acces: "pack",
+description: "Construction pas à pas de l'intersection d'un plan défini par trois points avec les faces d'un solide (figures EspaceStudio + QCM).",
+objectifDidactique: "Coordination des règles d'incidence dans l'espace et gestion des arêtes vues / cachées.",
+lien: "index.html#tarifs",
+texteBouton: "🔒 Disponible dans le Pack Révision"
+}
+];
+let filtreNiv = "TOUS";
+let filtreDom = "TOUS";
+function filtrerNiveau(code, btn) {
+filtreNiv = code;
+document.querySelectorAll(".chip.niv").forEach(b => b.classList.remove("selected"));
+btn.classList.add("selected");
+afficherCatalogue();
+}
+function filtrerDomaine(code, btn) {
+filtreDom = code;
+document.querySelectorAll(".chip.dom").forEach(b => b.classList.remove("selected"));
+btn.classList.add("selected");
+afficherCatalogue();
+}
+  function afficherCatalogue() {
+    const q = document.getElementById("inputRecherche").value.trim().toLowerCase();
+    const grille = document.getElementById("grilleActivites");
+    grille.innerHTML = "";
+
+    const liste = ACTIVITES.filter(act => {
+      const okNiv = (filtreNiv === "TOUS") || (act.niveauCode === filtreNiv) || (filtreNiv === "Bac" && act.niveauCode === "3e");
+      const okDom = (filtreDom === "TOUS") || (act.domaineCode === filtreDom);
+      const okTxt = !q || act.titre.toLowerCase().includes(q) || act.description.toLowerCase().includes(q) || act.objectifDidactique.toLowerCase().includes(q);
+      return okNiv && okDom && okTxt;
+    });
+
+    document.getElementById("lblCompteur").textContent = liste.length + (liste.length > 1 ? " activités affichées" : " activité affichée");
+
+    liste.forEach(act => {
+      const card = document.createElement("article");
+      card.className = "act-card";
+
+      const topDiv = document.createElement("div");
+
+      const badges = document.createElement("div");
+      badges.className = "badges";
+
+      const spNiv = document.createElement("span");
+      spNiv.className = "b-niv";
+      spNiv.textContent = act.niveauLabel;
+
+      const spDom = document.createElement("span");
+      spDom.className = "b-dom";
+      spDom.textContent = act.domaineLabel;
+
+      const spAcc = document.createElement("span");
+      spAcc.className = act.acces === "gratuit" ? "b-free" : "b-pack";
+      spAcc.textContent = act.acces === "gratuit" ? "✔ ACCÈS LIBRE" : "★ PACK RÉVISION";
+
+      badges.appendChild(spNiv);
+      badges.appendChild(spDom);
+      badges.appendChild(spAcc);
+
+      const h3 = document.createElement("h3");
+      h3.textContent = act.titre;
+
+      const pDesc = document.createElement("p");
+      pDesc.textContent = act.description;
+
+      const divDid = document.createElement("div");
+      divDid.className = "act-didactique";
+      divDid.innerHTML = "<strong>Focus didactique :</strong> " + act.objectifDidactique;
+
+      topDiv.appendChild(badges);
+      topDiv.appendChild(h3);
+      topDiv.appendChild(pDesc);
+      topDiv.appendChild(divDid);
+
+      const link = document.createElement("a");
+      link.className = act.acces === "gratuit" ? "btn-open" : "btn-open pack-btn";
+      link.href = act.lien;
+      link.textContent = act.texteBouton;
+
+      card.appendChild(topDiv);
+      card.appendChild(link);
+      grille.appendChild(card);
+    });
+  }
+
+function toggleModeClasse() {
+document.body.classList.toggle("mode-classe");
+const btn = document.getElementById("btnModeClasse");
+btn.classList.toggle("active");
+btn.textContent = document.body.classList.contains("mode-classe")
+? "🖥️ Quitter Mode Vidéoprojecteur"
+: "🖥️ Mode Vidéoprojecteur (Classe)";
+}
+afficherCatalogue();
+</script>
+</body>
+</html>

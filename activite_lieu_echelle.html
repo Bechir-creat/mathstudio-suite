@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activité Interactive — Lieu géométrique : Le segment glissant (2ᵉ / 3ᵉ Sec.)</title>
+  <link rel="stylesheet" href="katex/katex.min.css" />
+  <script defer src="katex/katex.min.js"></script>
+  <script defer src="katex/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <style>
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --amber: #d97706;
+      --green: #16a34a;
+      --red: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --scale-font: 1rem;
+    }
+    body.mode-classe { --scale-font: 1.22rem; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--scale-font);
+      line-height: 1.6;
+      padding-bottom: 50px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .meta-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .tag {
+      background: rgba(255,255,255,0.18);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    header h1 { font-size: 1.45rem; font-weight: 800; }
+    .toolbar-classe { display: flex; gap: 10px; align-items: center; }
+    .btn-tool {
+      background: #fff;
+      color: var(--navy);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .btn-tool.active { background: var(--amber); color: #fff; }
+    .btn-trace { background: var(--teal); color: #fff; }
+    .btn-trace.off { background: #64748b; }
+
+    .container { max-width: 1180px; margin: 24px auto; padding: 0 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    h2 { color: var(--navy-dark); font-size: 1.3rem; margin-bottom: 12px; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .workspace { grid-template-columns: 1fr; } }
+
+    canvas {
+      width: 100%;
+      height: 390px;
+      background: #fff;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+    }
+    .panel-controls {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .slider-group { margin-bottom: 16px; }
+    .slider-group label { font-weight: 800; color: var(--navy); display: block; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .metric-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+    .metric-box div { margin-bottom: 4px; }
+
+    .conjecture-box {
+      background: #fefce8;
+      border-left: 5px solid var(--amber);
+      padding: 16px 20px;
+      border-radius: 8px;
+    }
+
+    .qcm-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+    .qcm-title { font-weight: 700; margin-bottom: 10px; color: var(--navy-dark); }
+    .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .opt-btn:hover { border-color: var(--blue); background: #eff6ff; }
+    .opt-btn.correct { border-color: var(--green); background: #dcfce7; font-weight: 700; }
+    .opt-btn.wrong { border-color: var(--red); background: #fee2e2; }
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback.ok { background: #dcfce7; color: #14532d; border-left: 4px solid var(--green); }
+    .feedback.err { background: #fef2f2; color: #7f1d1d; border-left: 4px solid var(--red); }
+
+    .btn-reveal {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.98rem;
+    }
+    #blocDemonstration { display: none; margin-top: 18px; border-top: 2px dashed var(--border); padding-top: 18px; }
+    .proof-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      margin-top: 12px;
+    }
+    .proof-col {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="meta-tags">
+      <span class="tag">2ᵉ & 3ᵉ Année Secondaire</span>
+      <span class="tag">Géométrie • Lieux géométriques (GeomStudio)</span>
+      <span class="tag">Support de Classe Interactif</span>
+    </div>
+    <h1>Lieu géométrique : Le milieu d'un segment glissant sur deux axes</h1>
+  </div>
+  <div class="toolbar-classe">
+    <button class="btn-tool" id="btnModeClasse" onclick="toggleModeClasse()">🖥️ Mode Vidéoprojecteur (Classe)</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="card">
+    <span class="step-badge">Situation-problème</span>
+    <p>
+      Dans le plan muni d'un repère orthonormé $(O, \vec{i}, \vec{j})$, on considère deux demi-axes perpendiculaires $[Ox)$ et $[Oy)$.
+      Un segment $[AB]$ de longueur constante $L = 6\text{ cm}$ glisse de sorte que $A \in [Ox)$ et $B \in [Oy)$.
+      On note $I$ le milieu du segment $[AB]$.
+    </p>
+    <p style="margin-top: 8px; font-weight: 700; color: var(--navy);">
+      Problème : Quel est le lieu géométrique du point $I$ lorsque le segment $[AB]$ prend toutes ses positions possibles ?
+    </p>
+  </section>
+
+  <!-- TEMPS 1 : EXPÉRIMENTATION AVEC TRACE DYNAMIQUE -->
+  <section class="card">
+    <span class="step-badge">Temps 1 • Expérimentation par « Trace dynamique »</span>
+    <h2>Observer la trace laissée par le point $I$ (simulation GeomStudio)</h2>
+
+    <div class="workspace">
+      <div>
+        <canvas id="cvLieu" width="540" height="390"></canvas>
+      </div>
+
+      <div class="panel-controls">
+        <div class="slider-group">
+          <label for="sliderAlpha">Position du segment $[AB]$ (angle $\alpha = \widehat{OAB} =$ <span id="lblAlpha" style="color: var(--blue);">35</span>$^\circ$)</label>
+
+		 <input type="range" id="sliderAlpha" min="0" max="90" step="1" value="35" oninput="dessinerScene()" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-tool btn-trace" id="btnTrace" onclick="toggleTrace()">✏️ Trace de I : ACTIVÉE</button>
+          <button class="btn-tool" onclick="animerBalayage()">▶️ Balayer de $0^\circ$ à $90^\circ$</button>
+          <button class="btn-tool" onclick="effacerTrace()">🧹 Effacer la trace</button>
+        </div>
+
+                <div class="metric-box">
+          <div><strong>Constante :</strong> $AB = 6.00\text{ cm}$</div>
+          <div><strong>Coordonnées de $A$ :</strong> $(x_A ; 0) = ($<span id="valXA">4.91</span>$ ; 0)$</div>
+          <div><strong>Coordonnées de $B$ :</strong> $(0 ; y_B) = (0 ; $<span id="valYB">3.44</span>$)$</div>
+          <div style="color: var(--teal); font-weight: 700; margin-top: 6px;">
+            Milieu $I(x_I ; y_I) = ($<span id="valXI">2.46</span>$ ; $<span id="valYI">1.72</span>$)$ &nbsp;|&nbsp; Distance $OI =$ <span id="valOI">3.00</span>$\text{ cm}$
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- TEMPS 2 : CONJECTURE -->
+  <section class="card">
+    <span class="step-badge">Temps 2 • Formulation de la conjecture</span>
+    <div class="conjecture-box">
+      <strong>Observation en classe :</strong> Activez la trace de $I$ et lancez le balayage complet de $0^\circ$ à $90^\circ$.
+      Quelle figure géométrique précise semble décrire le point $I$ ? Quel en est le centre et le rayon ?
+    </div>
+  </section>
+
+  <!-- TEMPS 3 : QCM DIAGNOSTIQUE -->
+  <section class="card">
+    <span class="step-badge">Temps 3 • QCM Diagnostique (Double inclusion & Propriétés)</span>
+    <h2>Contrôler les étapes du raisonnement</h2>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 1 — Pourquoi la distance $OI$ reste-t-elle constante égale à $3\text{ cm}$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 1, true, 'Exact ! Dans le triangle OAB rectangle en O, la médiane [OI] relative à l’hypoténuse [AB] mesure la moitié de l’hypoténuse : OI = AB / 2 = 3 cm.')">Car $[OI]$ est la médiane issue de l'angle droit dans le triangle rectangle $OAB$.</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 1, false, 'Attention : OA = 6 cos(α) et OB = 6 sin(α) ne sont égaux que pour α = 45°.')">Car le triangle $OAB$ est toujours isocèle en $O$.</button>
+      </div>
+      <div class="feedback" id="fb1"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 2 — Le point $I$ décrit-il le cercle entier $\mathcal{C}(O, 3)$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 2, false, 'Obstacle classique : condition nécessaire ne signifie pas condition suffisante ! Comme A ∈ [Ox) et B ∈ [Oy), on a x_I ≥ 0 et y_I ≥ 0.')">Oui, le lieu géométrique est le cercle complet de centre $O$ et de rayon $3\text{ cm}$.</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 2, true, 'Exact ! Les contraintes A ∈ [Ox) et B ∈ [Oy) imposent x_I ≥ 0 et y_I ≥ 0 : le lieu est donc limité au quart de cercle situé dans le premier quadrant.')">Non, uniquement le quart de cercle de centre $O$ et de rayon $3\text{ cm}$ avec $x_I \ge 0$ et $y_I \ge 0$.</button>
+      </div>
+      <div class="feedback" id="fb2"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 3 — Réciproquement, si $M(x ; y)$ est un point du quart de cercle ($x^2 + y^2 = 9$ avec $x \ge 0, y \ge 0$), quels points $A$ et $B$ choisir ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 3, true, 'Parfait ! Alors M est le milieu de [AB], A ∈ [Ox), B ∈ [Oy) et AB² = (2x)² + (2y)² = 4(x² + y²) = 36, donc AB = 6 cm.')">$A(2x ; 0) \in [Ox)$ et $B(0 ; 2y) \in [Oy)$.</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 3, false, 'Si A(x ; 0) et B(0 ; y), alors le milieu de [AB] a pour coordonnées (x/2 ; y/2) et non (x ; y).')">$A(x ; 0) \in [Ox)$ et $B(0 ; y) \in [Oy)$.</button>
+      </div>
+      <div class="feedback" id="fb3"></div>
+    </div>
+  </section>
+
+  <!-- TEMPS 4 : INSTITUTIONNALISATION -->
+  <section class="card">
+    <span class="step-badge">Temps 4 • Institutionnalisation (Double registre de preuve)</span>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <h2 style="margin: 0;">Démonstration rédigée (Approche géométrique & Approche analytique)</h2>
+      <button class="btn-reveal" id="btnReveal" onclick="toggleDemonstration()">👁️ Afficher la démonstration complète</button>
+    </div>
+
+    <div id="blocDemonstration">
+      <div class="proof-grid">
+        <div class="proof-col">
+          <h3 style="color: var(--navy); margin-bottom: 8px;">1. Approche géométrique (2ᵉ Sec.)</h3>
+          <p><strong>• Sens direct :</strong> Pour toute position de $[AB]$ avec $A \in [Ox)$ et $B \in [Oy)$, le triangle $OAB$ est rectangle en $O$ (ou aplati en $O$ si $A=O$ ou $B=O$).</p>
+          <p style="margin-top: 6px;">Le milieu $I$ de l'hypoténuse $[AB]$ vérifie $OI = \dfrac{AB}{2} = 3\text{ cm}$. De plus, $x_I = \dfrac{x_A}{2} \ge 0$ et $y_I = \dfrac{y_B}{2} \ge 0$. Donc $I$ appartient au quart de cercle $\mathcal{Q}$ de centre $O$ et de rayon $3$ situé dans le secteur $\widehat{xOy}$.</p>
+          <p style="margin-top: 6px;"><strong>• Réciproque :</strong> Soit $M \in \mathcal{Q}$. La parallèle à $(Oy)$ passant par $M$ coupe $[Ox)$ en $A$, et la parallèle à $(Ox)$ passant par $M$ coupe $[Oy)$ en $B$. $OAMB$ est un rectangle (éventuellement aplati) dont les diagonales $[OM]$ et $[AB]$ ont même milieu $I = M$ et même longueur $AB = OM = 3$ ? Non, $M$ est le milieu des projections : en prenant $A$ et $B$ tels que $M$ soit le milieu de $[AB]$, on obtient $AB = 2\,OM = 6\text{ cm}$.</p>
+        </div>
+
+        <div class="proof-col">
+          <h3 style="color: var(--teal); margin-bottom: 8px;">2. Approche analytique (3ᵉ Sec.)</h3>
+          <p>Soit $A(a ; 0)$ avec $a \ge 0$ et $B(0 ; b)$ avec $b \ge 0$. La condition $AB = 6$ s'écrit :</p>
+          <p>$$AB^2 = 36 \iff a^2 + b^2 = 36$$</p>
+          <p>Les coordonnées du milieu $I(x ; y)$ de $[AB]$ sont $x = \dfrac{a}{2}$ et $y = \dfrac{b}{2}$, soit $a = 2x \ge 0$ et $b = 2y \ge 0$.</p>
+          <p style="margin-top: 6px;">Par équivalence logique :</p>
+          <p>$$(2x)^2 + (2y)^2 = 36 \iff 4(x^2 + y^2) = 36 \iff x^2 + y^2 = 9$$</p>
+          <p>avec $x \ge 0$ et $y \ge 0$. Le lieu de $I$ est donc exactement le quart de cercle $\mathcal{Q}$ de centre $O$ et de rayon $3$.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const L = 6.0;
+  const SCALE = 48;
+  const OX = 75;
+  const OY = 335;
+
+  let traceActive = true;
+  let pointsTrace = [];
+  let timerAnim = null;
+
+  function toCanvas(x, y) {
+    return [OX + x * SCALE, OY - y * SCALE];
+  }
+
+  function dessinerScene() {
+    const cv = document.getElementById("cvLieu");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    const alphaDeg = parseFloat(document.getElementById("sliderAlpha").value);
+    const alpha = (alphaDeg * Math.PI) / 180;
+
+    const xA = L * Math.cos(alpha);
+    const yB = L * Math.sin(alpha);
+    const xI = xA / 2;
+    const yI = yB / 2;
+
+    document.getElementById("lblAlpha").textContent = alphaDeg.toFixed(0);
+    document.getElementById("valXA").textContent = xA.toFixed(2);
+    document.getElementById("valYB").textContent = yB.toFixed(2);
+    document.getElementById("valXI").textContent = xI.toFixed(2);
+    document.getElementById("valYI").textContent = yI.toFixed(2);
+    document.getElementById("valOI").textContent = Math.hypot(xI, yI).toFixed(2);
+
+    if (traceActive) {
+      pointsTrace.push([xI, yI]);
+    }
+
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    for (let g = 1; g <= 7; g++) {
+      const [gx] = toCanvas(g, 0);
+      ctx.beginPath(); ctx.moveTo(gx, 25); ctx.lineTo(gx, OY); ctx.stroke();
+    }
+    for (let g = 1; g <= 6; g++) {
+      const [, gy] = toCanvas(0, g);
+      ctx.beginPath(); ctx.moveTo(OX, gy); ctx.lineTo(cv.width - 25, gy); ctx.stroke();
+    }
+
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(OX, 20); ctx.lineTo(OX, OY); ctx.lineTo(cv.width - 20, OY);
+    ctx.stroke();
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "12px Segoe UI";
+    ctx.textAlign = "center";
+    ctx.fillText("O", OX - 14, OY + 16);
+    for (let g = 1; g <= 6; g++) {
+      const [gx] = toCanvas(g, 0);
+      ctx.fillText(g.toString(), gx, OY + 16);
+      const [, gy] = toCanvas(0, g);
+      ctx.fillText(g.toString(), OX - 16, gy + 4);
+    }
+
+    if (pointsTrace.length > 0) {
+      ctx.fillStyle = "#0f766e";
+      pointsTrace.forEach(([tx, ty]) => {
+        const [px, py] = toCanvas(tx, ty);
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2, 0, 2 * Math.PI);
+        ctx.fill();
+      });
+    }
+
+    const [pAx, pAy] = toCanvas(xA, 0);
+    const [pBx, pBy] = toCanvas(0, yB);
+    const [pIx, pIy] = toCanvas(xI, yI);
+
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = "#d97706";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(OX, OY); ctx.lineTo(pIx, pIy);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = "#2563eb";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(pAx, pAy); ctx.lineTo(pBx, pBy);
+    ctx.stroke();
+
+    function drawPoint(px, py, color, label, dx, dy) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(px, py, 6, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 14px Segoe UI";
+      ctx.fillText(label, px + dx, py + dy);
+    }
+
+    drawPoint(pAx, pAy, "#1e3a8a", "A", 0, 22);
+    drawPoint(pBx, pBy, "#1e3a8a", "B", -18, 4);
+    drawPoint(pIx, pIy, "#dc2626", "I", 14, -10);
+  }
+
+  function toggleTrace() {
+    traceActive = !traceActive;
+    const btn = document.getElementById("btnTrace");
+    btn.classList.toggle("off", !traceActive);
+    btn.textContent = traceActive ? "✏️ Trace de I : ACTIVÉE" : "✏️ Trace de I : DÉSACTIVÉE";
+  }
+
+  function effacerTrace() {
+    pointsTrace = [];
+    dessinerScene();
+  }
+
+  function animerBalayage() {
+    if (timerAnim) { clearInterval(timerAnim); timerAnim = null; }
+    const slider = document.getElementById("sliderAlpha");
+    let a = 0;
+    slider.value = "0";
+    dessinerScene();
+    timerAnim = setInterval(() => {
+      a += 2;
+      if (a > 90) {
+        clearInterval(timerAnim);
+        timerAnim = null;
+        return;
+      }
+      slider.value = a.toString();
+      dessinerScene();
+    }, 35);
+  }
+
+  function toggleModeClasse() {
+    document.body.classList.toggle("mode-classe");
+    const btn = document.getElementById("btnModeClasse");
+    btn.classList.toggle("active");
+    btn.textContent = document.body.classList.contains("mode-classe")
+      ? "🖥️ Quitter Mode Vidéoprojecteur"
+      : "🖥️ Mode Vidéoprojecteur (Classe)";
+  }
+
+  function verifierQCM(btn, numQ, estCorrect, message) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("correct", "wrong"));
+    btn.classList.add(estCorrect ? "correct" : "wrong");
+
+    const fb = document.getElementById("fb" + numQ);
+    fb.style.display = "block";
+    fb.className = "feedback " + (estCorrect ? "ok" : "err");
+    fb.textContent = (estCorrect ? "✔ " : "✖ ") + message;
+  }
+
+  function toggleDemonstration() {
+    const bloc = document.getElementById("blocDemonstration");
+    const btn = document.getElementById("btnReveal");
+    const visible = (bloc.style.display === "block");
+    bloc.style.display = visible ? "none" : "block";
+    btn.textContent = visible
+      ? "👁️ Afficher la démonstration complète"
+      : "🙈 Masquer la démonstration";
+    if (!visible && window.renderMathInElement) {
+      renderMathInElement(bloc, {delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}]});
+    }
+  }
+
+  dessinerScene();
+</script>
+</body>
+</html>

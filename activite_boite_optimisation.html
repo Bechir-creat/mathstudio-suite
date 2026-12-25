@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activité Interactive — Optimisation : La boîte de volume maximal (3ᵉ Sec.)</title>
+    <link rel="stylesheet" href="katex/katex.min.css" />
+  <script defer src="katex/katex.min.js"></script>
+  <script defer src="katex/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+
+  <style>
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --amber: #d97706;
+      --green: #16a34a;
+      --red: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --scale-font: 1rem;
+    }
+    body.mode-classe {
+      --scale-font: 1.22rem;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--scale-font);
+      line-height: 1.6;
+      padding-bottom: 50px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .meta-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .tag {
+      background: rgba(255,255,255,0.18);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    header h1 { font-size: 1.45rem; font-weight: 800; }
+    .toolbar-classe { display: flex; gap: 10px; align-items: center; }
+    .btn-tool {
+      background: #fff;
+      color: var(--navy);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: transform 0.1s;
+    }
+    .btn-tool:hover { transform: translateY(-1px); }
+    .btn-tool.active { background: var(--amber); color: #fff; }
+
+    .container { max-width: 1240px; margin: 24px auto; padding: 0 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    h2 { color: var(--navy-dark); font-size: 1.3rem; margin-bottom: 12px; }
+
+    /* ZONE INTERACTIVE 3 REGISTRES */
+    .control-bar {
+      background: #eff6ff;
+      border: 2px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .slider-group { flex: 1; min-width: 260px; }
+    .slider-group label { font-weight: 800; color: var(--navy); display: block; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; height: 8px; }
+    .readout {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .metric {
+      background: #fff;
+      border: 1px solid #93c5fd;
+      border-radius: 10px;
+      padding: 10px 16px;
+      text-align: center;
+      min-width: 150px;
+    }
+    .metric span { display: block; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .metric strong { font-size: 1.25rem; color: var(--navy); }
+
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .canvas-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fafafa;
+      text-align: center;
+    }
+    .canvas-box h4 {
+      color: var(--navy);
+      font-size: 0.98rem;
+      margin-bottom: 8px;
+    }
+    canvas {
+      width: 100%;
+      height: 270px;
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* CONJECTURE */
+    .conjecture-box {
+      background: #fefce8;
+      border-left: 5px solid var(--amber);
+      padding: 16px 20px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* QCM DIAGNOSTIQUE */
+    .qcm-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+    .qcm-title { font-weight: 700; margin-bottom: 10px; color: var(--navy-dark); }
+    .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.15s;
+    }
+    .opt-btn:hover { border-color: var(--blue); background: #eff6ff; }
+    .opt-btn.correct { border-color: var(--green); background: #dcfce7; font-weight: 700; }
+    .opt-btn.wrong { border-color: var(--red); background: #fee2e2; }
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback.ok { background: #dcfce7; color: #14532d; border-left: 4px solid var(--green); }
+    .feedback.err { background: #fef2f2; color: #7f1d1d; border-left: 4px solid var(--red); }
+
+    /* INSTITUTIONNALISATION (MASQUABLE EN CLASSE) */
+    .btn-reveal {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.98rem;
+    }
+    #blocDemonstration { display: none; margin-top: 18px; border-top: 2px dashed var(--border); padding-top: 18px; }
+    table.var-table {
+      width: 100%;
+      max-width: 680px;
+      margin: 16px auto;
+      border-collapse: collapse;
+      text-align: center;
+      background: #fff;
+    }
+    table.var-table th, table.var-table td {
+      border: 1.5px solid #334155;
+      padding: 10px 14px;
+    }
+    table.var-table th { background: #eff6ff; color: var(--navy); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="meta-tags">
+      <span class="tag">3ᵉ Année Secondaire</span>
+      <span class="tag">Analyse • Dérivation & Extremums</span>
+      <span class="tag">Support de Classe Interactif</span>
+    </div>
+    <h1>Situation-problème : La boîte sans couvercle de volume maximal</h1>
+  </div>
+  <div class="toolbar-classe">
+    <button class="btn-tool" id="btnModeClasse" onclick="toggleModeClasse()">🖥️ Mode Vidéoprojecteur (Classe)</button>
+    <button class="btn-tool" onclick="reinitialiser()">↺ Réinitialiser</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ÉNONCÉ -->
+  <section class="card">
+    <span class="step-badge">Situation-problème</span>
+    <p>
+      On dispose d'une feuille cartonnée rectangulaire $ABCD$ de longueur $AB = 16\text{ cm}$ et de largeur $AD = 10\text{ cm}$.
+      Pour fabriquer une boîte sans couvercle en forme de pavé droit, on découpe à chacun des quatre coins un carré de côté $x$ (en cm), puis on relève les quatre bords.
+    </p>
+    <p style="margin-top: 8px; font-weight: 700; color: var(--navy);">
+      Problème : Comment choisir la découpe $x$ pour que le volume $V(x)$ de la boîte soit maximal ?
+    </p>
+  </section>
+
+  <!-- TEMPS 1 : EXPÉRIMENTATION COORDONNÉE -->
+  <section class="card">
+    <span class="step-badge">Temps 1 • Expérimentation & Coordination des registres</span>
+    <h2>Manipulation interactive : du patron 2D au solide 3D et à la courbe représentative</h2>
+
+    <div class="control-bar">
+      <div class="slider-group">
+        <label for="sliderX">Faire varier le côté du carré découpé : $x = \mathbf{\text{<span id="lblX">1.50</span> cm}}$ &nbsp; ($0 < x < 5$)</label>
+        <input type="range" id="sliderX" min="0.05" max="4.95" step="0.05" value="1.50" oninput="mettreAJourTout()" />
+      </div>
+      <div class="readout">
+        <div class="metric">
+          <span>Base de la boîte</span>
+          <strong id="valBase">13.0 × 7.0 cm</strong>
+        </div>
+        <div class="metric">
+          <span>Hauteur $h$</span>
+          <strong id="valH">1.50 cm</strong>
+        </div>
+        <div class="metric" style="border-color: var(--teal); background: #f0fdfa;">
+          <span>Volume $V(x)$</span>
+          <strong id="valVol" style="color: var(--teal);">136.50 cm³</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas-grid">
+      <div class="canvas-box">
+        <h4>1. Registre géométrique plan (Patron 2D)</h4>
+        <canvas id="cvPatron" width="380" height="270"></canvas>
+      </div>
+      <div class="canvas-box">
+        <h4>2. Registre spatial (Boîte relevée 3D)</h4>
+        <canvas id="cvBoite" width="380" height="270"></canvas>
+      </div>
+      <div class="canvas-box">
+        <h4>3. Registre graphique ($\mathcal{C}_V$ sur $]0, 5[$)</h4>
+        <canvas id="cvCourbe" width="380" height="270"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEMPS 2 : CONJECTURE -->
+  <section class="card">
+    <span class="step-badge">Temps 2 • Formulation d'une conjecture</span>
+	    <div class="conjecture-box">
+      <div>
+        <strong>Observation en classe :</strong> Déplacez le curseur $x$ et observez le point mobile $M(x, V(x))$ sur la courbe.<br />
+        Pour quelle valeur approchée de $x$ le volume semble-t-il atteindre son maximum ?
+      </div>
+      <button class="btn-tool" style="background: var(--amber); color: #fff;" onclick="placerAuMaximum()">🎯 Placer $x$ près du maximum observé</button>
+    </div>
+  </section>
+
+  <!-- TEMPS 3 : QCM DIAGNOSTIQUE -->
+  <section class="card">
+    <span class="step-badge">Temps 3 • Modélisation & QCM Diagnostique</span>
+    <h2>Vérifier les étapes de la modélisation mathématique</h2>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 1 — Quel est l'intervalle $I$ des valeurs possibles pour la longueur $x$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 1, false, 'Attention : la largeur totale de la feuille ne mesure que 10 cm, on ne peut pas découper deux carrés dépassant 5 cm chacun.')">$I = ]0 ; 16[$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 1, false, 'Obstacle fréquent : on découpe un carré de côté x à CHAQUE extrémité de la largeur, soit 10 - 2x > 0.')">$I = ]0 ; 10[$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 1, true, 'Exact ! Les dimensions L = 16 - 2x, l = 10 - 2x et h = x doivent être strictement positives, d’où 0 < x < 5.')">$I = ]0 ; 5[$</button>
+      </div>
+      <div class="feedback" id="fb1"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 2 — Quelle est l'expression développée du volume $V(x)$ en fonction de $x$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 2, true, 'Parfait ! V(x) = x(16 - 2x)(10 - 2x) = x(160 - 52x + 4x²) = 4x³ - 52x² + 160x.')">$V(x) = 4x^3 - 52x^2 + 160x$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 2, false, 'Erreur de signe : le produit (-2x) × (-2x) × x donne +4x³ et non -4x³.')">$V(x) = -4x^3 - 52x^2 + 160x$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 2, false, 'Attention : vous avez calculé l’aire de la base (16 - 2x)(10 - 2x) en oubliant de multiplier par la hauteur x.')">$V(x) = 4x^2 - 52x + 160$</button>
+      </div>
+      <div class="feedback" id="fb2"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 3 — Quelle est l'expression de la fonction dérivée $V'(x)$ sur $]0 ; 5[$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 3, false, 'Seul le terme 4x³ a été dérivé ; il faut dériver chaque terme du polynôme.')">$V'(x) = 12x^2 - 52x + 160$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 3, true, 'Exact ! (4x³)’ = 12x², (-52x²)’ = -104x et (160x)’ = 160.')">$V'(x) = 12x^2 - 104x + 160$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 3, false, 'Attention : la dérivée de 160x vaut 160 et non 0.')">$V'(x) = 12x^2 - 104x$</button>
+      </div>
+      <div class="feedback" id="fb3"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 4 — L'équation $3x^2 - 26x + 40 = 0$ admet deux racines : $x_1 = 2$ et $x_2 = \dfrac{20}{3}$. Que conclure ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 4, false, 'Vigilance sur le domaine : 20/3 ≈ 6,67 cm n’appartient pas à l’intervalle ]0 ; 5[ !')">Le volume admet deux maximums en $2$ et $\dfrac{20}{3}$.</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 4, true, 'Exact ! Comme 20/3 > 5, seule x₁ = 2 appartient à ]0 ; 5[. V’(x) > 0 sur ]0 ; 2[ et V’(x) < 0 sur ]2 ; 5[, donc V(2) = 144 cm³ est le maximum.')">Comme $\dfrac{20}{3} \notin ]0 ; 5[$, le volume maximal vaut $V(2) = 144\text{ cm}^3$.</button>
+      </div>
+      <div class="feedback" id="fb4"></div>
+    </div>
+  </section>
+
+  <!-- TEMPS 4 : INSTITUTIONNALISATION -->
+  <section class="card">
+    <span class="step-badge">Temps 4 • Institutionnalisation & Démonstration rédigée</span>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <h2 style="margin: 0;">Synthèse mathématique complète (Rédaction type)</h2>
+      <button class="btn-reveal" id="btnReveal" onclick="toggleDemonstration()">👁️ Afficher la démonstration et le tableau de variations</button>
+    </div>
+
+    <div id="blocDemonstration">
+      <p><strong>1. Ensemble de définition :</strong> Les dimensions de la boîte relevée sont $L = 16 - 2x$, $\ell = 10 - 2x$ et $h = x$. Ces trois longueurs étant strictement positives, on obtient $0 < x < 5$, soit $I = ]0 ; 5[$.</p>
+      <p style="margin-top: 8px;"><strong>2. Expression et dérivation :</strong> Pour tout $x \in ]0 ; 5[$,
+      $$V(x) = x(16 - 2x)(10 - 2x) = 4x^3 - 52x^2 + 160x$$
+      $V$ est dérivable sur $]0 ; 5[$ et $V'(x) = 12x^2 - 104x + 160 = 4(3x^2 - 26x + 40)$.</p>
+      <p style="margin-top: 8px;"><strong>3. Signe de $V'(x)$ et variations :</strong> Le discriminant de $3x^2 - 26x + 40$ vaut $\Delta = (-26)^2 - 4(3)(40) = 676 - 480 = 196 = 14^2$. Les racines sont $x_1 = \dfrac{26 - 14}{6} = 2$ et $x_2 = \dfrac{26 + 14}{6} = \dfrac{20}{3} > 5$.</p>
+
+      <table class="var-table">
+        <tr>
+          <th>$x$</th>
+          <td>$0$</td>
+          <td style="width: 120px;"></td>
+          <td>$2$</td>
+          <td style="width: 120px;"></td>
+          <td>$5$</td>
+        </tr>
+        <tr>
+          <th>Signe de $V'(x)$</th>
+          <td></td>
+          <td>$+$</td>
+          <td>$0$</td>
+          <td>$-$</td>
+          <td></td>
+        </tr>
+        <tr>
+          <th>Variations de $V$</th>
+          <td>$0$</td>
+          <td>$\nearrow$</td>
+          <td><strong>$144$</strong></td>
+          <td>$\searrow$</td>
+          <td>$0$</td>
+        </tr>
+      </table>
+
+      <p style="background: #f0fdfa; border-left: 4px solid var(--teal); padding: 12px 16px; border-radius: 6px;">
+        <strong>Conclusion :</strong> Le volume de la boîte est maximal lorsque l'on découpe des carrés de côté <strong>$x = 2\text{ cm}$</strong>. Ce volume maximal vaut <strong>$V(2) = 144\text{ cm}^3$</strong> (pour une boîte de dimensions $12\text{ cm} \times 6\text{ cm} \times 2\text{ cm}$).
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const L_FEUILLE = 16;
+  const l_FEUILLE = 10;
+
+  function volume(x) {
+    return x * (L_FEUILLE - 2 * x) * (l_FEUILLE - 2 * x);
+  }
+
+  function dessinerPatron(x) {
+    const cv = document.getElementById("cvPatron");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    const scale = 18;
+    const W = L_FEUILLE * scale;
+    const H = l_FEUILLE * scale;
+    const ox = (cv.width - W) / 2;
+    const oy = (cv.height - H) / 2;
+    const dx = x * scale;
+
+    ctx.fillStyle = "#dbeafe";
+    ctx.strokeStyle = "#1e3a8a";
+    ctx.lineWidth = 2;
+    ctx.fillRect(ox, oy, W, H);
+    ctx.strokeRect(ox, oy, W, H);
+
+    ctx.fillStyle = "#fee2e2";
+    ctx.strokeStyle = "#dc2626";
+    const coins = [
+      [ox, oy],
+      [ox + W - dx, oy],
+      [ox, oy + H - dx],
+      [ox + W - dx, oy + H - dx]
+    ];
+    coins.forEach(([cx, cy]) => {
+      ctx.fillRect(cx, cy, dx, dx);
+      ctx.strokeRect(cx, cy, dx, dx);
+    });
+
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = "#0f766e";
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(ox + dx, oy + dx, W - 2 * dx, H - 2 * dx);
+    ctx.restore();
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 12px Segoe UI";
+    ctx.textAlign = "center";
+    ctx.fillText("16 cm", ox + W / 2, oy - 8);
+    ctx.fillText("10 cm", ox - 24, oy + H / 2);
+    if (dx > 16) {
+      ctx.fillStyle = "#b91c1c";
+      ctx.fillText("x", ox + dx / 2, oy + dx / 2 + 4);
+    }
+  }
+
+  function dessinerBoite3D(x) {
+    const cv = document.getElementById("cvBoite");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    const L = (L_FEUILLE - 2 * x) * 14;
+    const P = (l_FEUILLE - 2 * x) * 14;
+    const H = x * 16;
+
+    const isoX = 0.55 * P;
+    const isoY = 0.35 * P;
+
+    const ox = (cv.width - (L + isoX)) / 2;
+    const oy = cv.height - 45;
+
+    const A = [ox, oy];
+    const B = [ox + L, oy];
+    const C = [ox + L + isoX, oy - isoY];
+    const D = [ox + isoX, oy - isoY];
+
+    const E = [A[0], A[1] - H];
+    const F = [B[0], B[1] - H];
+    const G = [C[0], C[1] - H];
+    const Hpt = [D[0], D[1] - H];
+
+    ctx.fillStyle = "rgba(15, 118, 110, 0.22)";
+    ctx.beginPath();
+    ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.lineTo(D[0], D[1]);
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = "rgba(37, 99, 235, 0.14)";
+    ctx.beginPath();
+    ctx.moveTo(D[0], D[1]); ctx.lineTo(C[0], C[1]); ctx.lineTo(G[0], G[1]); ctx.lineTo(Hpt[0], Hpt[1]);
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = "rgba(59, 130, 246, 0.25)";
+    ctx.beginPath();
+    ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(F[0], F[1]); ctx.lineTo(E[0], E[1]);
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = "rgba(30, 58, 138, 0.20)";
+    ctx.beginPath();
+    ctx.moveTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.lineTo(G[0], G[1]); ctx.lineTo(F[0], F[1]);
+    ctx.closePath(); ctx.fill();
+
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "#64748b";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(A[0], A[1]); ctx.lineTo(D[0], D[1]);
+    ctx.moveTo(D[0], D[1]); ctx.lineTo(C[0], C[1]);
+    ctx.moveTo(D[0], D[1]); ctx.lineTo(Hpt[0], Hpt[1]);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = "#1e3a8a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]);
+    ctx.moveTo(E[0], E[1]); ctx.lineTo(F[0], F[1]); ctx.lineTo(G[0], G[1]); ctx.lineTo(Hpt[0], Hpt[1]); ctx.closePath();
+    ctx.moveTo(A[0], A[1]); ctx.lineTo(E[0], E[1]);
+    ctx.moveTo(B[0], B[1]); ctx.lineTo(F[0], F[1]);
+    ctx.moveTo(C[0], C[1]); ctx.lineTo(G[0], G[1]);
+    ctx.stroke();
+
+    ctx.fillStyle = "#0f766e";
+    ctx.font = "bold 13px Segoe UI";
+    ctx.textAlign = "center";
+    ctx.fillText("V(" + x.toFixed(2) + ") = " + volume(x).toFixed(2) + " cm³", cv.width / 2, 24);
+  }
+
+  function dessinerCourbe(xCourant) {
+    const cv = document.getElementById("cvCourbe");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    const padL = 44, padR = 20, padT = 24, padB = 34;
+    const W = cv.width - padL - padR;
+    const H = cv.height - padT - padB;
+
+    const toPxX = (x) => padL + (x / 5.0) * W;
+    const toPxY = (y) => padT + H - (y / 160.0) * H;
+
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    for (let gx = 1; gx <= 5; gx++) {
+      ctx.beginPath(); ctx.moveTo(toPxX(gx), padT); ctx.lineTo(toPxX(gx), padT + H); ctx.stroke();
+    }
+    for (let gy = 40; gy <= 160; gy += 40) {
+      ctx.beginPath(); ctx.moveTo(padL, toPxY(gy)); ctx.lineTo(padL + W, toPxY(gy)); ctx.stroke();
+    }
+
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + H); ctx.lineTo(padL + W, padT + H);
+    ctx.stroke();
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "11px Segoe UI";
+    ctx.textAlign = "center";
+    for (let gx = 0; gx <= 5; gx++) ctx.fillText(gx.toString(), toPxX(gx), padT + H + 15);
+    ctx.textAlign = "right";
+    for (let gy = 0; gy <= 160; gy += 40) ctx.fillText(gy.toString(), padL - 6, toPxY(gy) + 4);
+
+    ctx.strokeStyle = "#2563eb";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let t = 0; t <= 5.0; t += 0.04) {
+      const px = toPxX(t), py = toPxY(volume(t));
+      if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    const mx = toPxX(xCourant);
+    const my = toPxY(volume(xCourant));
+
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "#d97706";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(mx, padT + H); ctx.lineTo(mx, my);
+    ctx.moveTo(padL, my); ctx.lineTo(mx, my);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath();
+    ctx.arc(mx, my, 6, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function mettreAJourTout() {
+    const x = parseFloat(document.getElementById("sliderX").value);
+    document.getElementById("lblX").textContent = x.toFixed(2);
+    document.getElementById("valBase").textContent = (L_FEUILLE - 2 * x).toFixed(1) + " × " + (l_FEUILLE - 2 * x).toFixed(1) + " cm";
+    document.getElementById("valH").textContent = x.toFixed(2) + " cm";
+    document.getElementById("valVol").textContent = volume(x).toFixed(2) + " cm³";
+
+    dessinerPatron(x);
+    dessinerBoite3D(x);
+    dessinerCourbe(x);
+  }
+
+  function placerAuMaximum() {
+    document.getElementById("sliderX").value = "2.00";
+    mettreAJourTout();
+  }
+
+  function reinitialiser() {
+    document.getElementById("sliderX").value = "1.50";
+    mettreAJourTout();
+  }
+
+  function toggleModeClasse() {
+    document.body.classList.toggle("mode-classe");
+    const btn = document.getElementById("btnModeClasse");
+    btn.classList.toggle("active");
+    btn.textContent = document.body.classList.contains("mode-classe")
+      ? "🖥️ Quitter Mode Vidéoprojecteur"
+      : "🖥️ Mode Vidéoprojecteur (Classe)";
+  }
+
+  function verifierQCM(btn, numQ, estCorrect, message) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("correct", "wrong"));
+    btn.classList.add(estCorrect ? "correct" : "wrong");
+
+    const fb = document.getElementById("fb" + numQ);
+    fb.style.display = "block";
+    fb.className = "feedback " + (estCorrect ? "ok" : "err");
+    fb.textContent = (estCorrect ? "✔ " : "✖ ") + message;
+  }
+
+  function toggleDemonstration() {
+    const bloc = document.getElementById("blocDemonstration");
+    const btn = document.getElementById("btnReveal");
+    const visible = (bloc.style.display === "block");
+    bloc.style.display = visible ? "none" : "block";
+    btn.textContent = visible
+      ? "👁️ Afficher la démonstration et le tableau de variations"
+      : "🙈 Masquer la démonstration";
+    if (!visible && window.renderMathInElement) {
+      renderMathInElement(bloc, {delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}]});
+    }
+  }
+
+  mettreAJourTout();
+</script>
+</body>
+</html>
+
+
+

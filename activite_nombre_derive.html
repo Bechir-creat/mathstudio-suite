@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activité Interactive — Analyse : Nombre dérivé et Tangente (3ᵉ / Bac)</title>
+  <link rel="stylesheet" href="katex/katex.min.css" />
+  <script defer src="katex/katex.min.js"></script>
+  <script defer src="katex/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <style>
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --amber: #d97706;
+      --green: #16a34a;
+      --red: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --scale-font: 1rem;
+    }
+    body.mode-classe { --scale-font: 1.22rem; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--scale-font);
+      line-height: 1.6;
+      padding-bottom: 50px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .meta-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .tag {
+      background: rgba(255,255,255,0.18);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    header h1 { font-size: 1.45rem; font-weight: 800; }
+    .toolbar-classe { display: flex; gap: 10px; align-items: center; }
+    .btn-tool {
+      background: #fff;
+      color: var(--navy);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .btn-tool.active { background: var(--amber); color: #fff; }
+
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    h2 { color: var(--navy-dark); font-size: 1.3rem; margin-bottom: 12px; }
+
+    .control-bar {
+      background: #eff6ff;
+      border: 2px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .slider-group { flex: 1; min-width: 280px; }
+    .slider-group label { font-weight: 800; color: var(--navy); display: block; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--amber); cursor: pointer; }
+    .readout { display: flex; gap: 12px; flex-wrap: wrap; }
+    .metric {
+      background: #fff;
+      border: 1px solid #93c5fd;
+      border-radius: 10px;
+      padding: 9px 14px;
+      text-align: center;
+      min-width: 145px;
+    }
+    .metric > span { display: block; font-size: 0.85rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .metric strong { font-size: 1.15rem; color: var(--navy); }
+
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 20px;
+    }
+    .canvas-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fafafa;
+      text-align: center;
+    }
+    .canvas-box h4 { color: var(--navy); font-size: 0.98rem; margin-bottom: 8px; }
+    canvas {
+      width: 100%;
+      height: 310px;
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .conjecture-box {
+      background: #fefce8;
+      border-left: 5px solid var(--amber);
+      padding: 16px 20px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .qcm-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+    .qcm-title { font-weight: 700; margin-bottom: 10px; color: var(--navy-dark); }
+    .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .opt-btn:hover { border-color: var(--blue); background: #eff6ff; }
+    .opt-btn.correct { border-color: var(--green); background: #dcfce7; font-weight: 700; }
+    .opt-btn.wrong { border-color: var(--red); background: #fee2e2; }
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback.ok { background: #dcfce7; color: #14532d; border-left: 4px solid var(--green); }
+    .feedback.err { background: #fef2f2; color: #7f1d1d; border-left: 4px solid var(--red); }
+
+    .btn-reveal {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.98rem;
+    }
+    #blocDemonstration { display: none; margin-top: 18px; border-top: 2px dashed var(--border); padding-top: 18px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="meta-tags">
+      <span class="tag">3ᵉ Année & Baccalauréat</span>
+      <span class="tag">Analyse • Dérivabilité & Tangente (AnalyseStudio)</span>
+      <span class="tag">Support de Classe Interactif</span>
+    </div>
+    <h1>Approche dynamique du nombre dérivé $f'(a)$ et de la tangente</h1>
+  </div>
+  <div class="toolbar-classe">
+    <button class="btn-tool" id="btnModeClasse" onclick="toggleModeClasse()">🖥️ Mode Vidéoprojecteur (Classe)</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="card">
+    <span class="step-badge">Situation-problème</span>
+    <p>
+      Soit $f$ la fonction définie sur $\mathbb{R}$ par $f(x) = \dfrac{1}{4}x^2 + 1$, et $\mathcal{C}_f$ sa courbe représentative dans un repère orthonormé $(O, \vec{i}, \vec{j})$.
+      On fixe le point $A(2 ; 2)$ sur $\mathcal{C}_f$, et on considère un point mobile $M(2 + h ; f(2 + h))$ avec $h \neq 0$.
+    </p>
+    <p style="margin-top: 8px; font-weight: 700; color: var(--navy);">
+      Problème : Comment évolue la sécante $(AM)$ et son coefficient directeur lorsque $M$ se rapproche indéfiniment de $A$ ($h \to 0$) ?
+    </p>
+  </section>
+
+  <!-- TEMPS 1 : DOUBLE VISION GLOBALE ET LOCALE -->
+  <section class="card">
+    <span class="step-badge">Temps 1 • Du global au local (Sécante → Tangente)</span>
+    <h2>Faire tendre $h$ vers $0$ : observation simultanée de la sécante et du zoom local</h2>
+
+    <div class="control-bar">
+      <div class="slider-group">
+        <label for="sliderH">Accroissement $h =$ <span id="lblH" style="color: var(--amber);">1.60</span> &nbsp; ($x_M = 2 + h =$ <span id="lblXM">3.60</span>)</label>
+        <input type="range" id="sliderH" min="-2.00" max="2.00" step="0.05" value="1.60" oninput="dessinerTout()" />
+        <div style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn-tool" style="background: var(--amber); color: #fff;" onclick="animerVersZero()">▶️ Faire tendre $h \to 0^+$</button>
+          <button class="btn-tool" style="background: var(--teal); color: #fff;" onclick="animerVersZeroGauche()">◀️ Faire tendre $h \to 0^-$</button>
+          <button class="btn-tool" onclick="reinitialiserH()">↺ $h = 1.60$</button>
+        </div>
+      </div>
+
+            <div class="readout">
+        <div class="metric">
+          <span>Point mobile</span>
+          <strong>$M =$ <span id="valM">(3.60 ; 4.24)</span></strong>
+        </div>
+        <div class="metric" style="border-color: var(--amber); background: #fffbeb;">
+          <span>Pente de la sécante</span>
+          <strong style="color: var(--amber);">$\tau(h) =$ <span id="valPente">1.400</span></strong>
+        </div>
+        <div class="metric" style="border-color: var(--teal); background: #f0fdfa;">
+          <span>Nombre dérivé en $2$</span>
+          <strong style="color: var(--teal);">$f'(2) = 1.000$</strong>
+        </div>
+      </div>
+
+
+    <div class="canvas-grid">
+      <div class="canvas-box">
+        <h4>1. Vision globale sur $\mathcal{C}_f$ : sécante $(AM)$ et tangente $(T)$</h4>
+        <canvas id="cvGlobal" width="480" height="310"></canvas>
+      </div>
+      <div class="canvas-box">
+        <h4>2. Loupe locale autour de $A(2 ; 2)$ : linéarité locale</h4>
+        <canvas id="cvZoom" width="480" height="310"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEMPS 2 : CONJECTURE -->
+  <section class="card">
+    <span class="step-badge">Temps 2 • Conjecture numérique et graphique</span>
+    <div class="conjecture-box">
+      <div>
+        <strong>À observer avec la classe :</strong> Que se passe-t-il pour la droite orange $(AM)$ lorsque $h$ prend les valeurs $0.5$, $0.1$, $-0.1$, $-0.05$ ?
+        Dans la loupe locale à droite, comment se comportent la courbe $\mathcal{C}_f$ et sa tangente $(T)$ au voisinage immédiat de $A$ ?
+      </div>
+    </div>
+  </section>
+    <!-- TEMPS 3 : QCM DIAGNOSTIQUE -->
+  <section class="card">
+    <span class="step-badge">Temps 3 • QCM Diagnostique (Obstacles épistémologiques)</span>
+    <h2>Vérifier la compréhension du taux d'accroissement et de la tangente</h2>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 1 — Que vaut le taux d'accroissement $\tau(h) = \dfrac{f(2+h) - f(2)}{h}$ pour tout $h \neq 0$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 1, false, 'Attention : vous avez oublié de simplifier par h au dénominateur !')">$\tau(h) = 1 + \dfrac{1}{4}h^2$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 1, true, 'Exact ! f(2+h) - f(2) = h + (1/4)h² = h(1 + h/4), donc après simplification par h ≠ 0, τ(h) = 1 + h/4.')">$\tau(h) = 1 + \dfrac{1}{4}h$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 1, false, 'Le double produit dans (2 + h)² = 4 + 4h + h² donne (1/4)×4h = 1h (et non 0).')">$\tau(h) = \dfrac{1}{4}h$</button>
+      </div>
+      <div class="feedback" id="fb1"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 2 — Pourquoi ne peut-on pas calculer directement $\tau(0)$ en remplaçant $h$ par $0$ dans $\dfrac{f(2+h)-f(2)}{h}$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 2, true, 'Tout à fait ! Géométriquement, lorsque h = 0, le point M est confondu avec A : deux points confondus ne définissent pas une unique droite, ce qui correspond à la forme indéterminée 0/0.')">Car pour $h = 0$, $M = A$ et le quotient conduit à la forme indéterminée $\dfrac{0}{0}$.</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 2, false, 'Attention : f est bien définie en x = 2 et f(2) = 2 ; c’est la fonction taux d’accroissement τ(h) qui n’est pas définie en h = 0.')">Car la fonction $f$ n'est pas définie en $x = 2$.</button>
+      </div>
+      <div class="feedback" id="fb2"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 3 — Quelle est l'équation réduite de la tangente $(T)$ à $\mathcal{C}_f$ au point $A(2 ; 2)$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 3, false, 'Attention à la formule : y = f’(2)(x - 2) + f(2) = 1(x - 2) + 2 = x (et non x + 2).')">$(T) : y = x + 2$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 3, true, 'Parfait ! Le coefficient directeur vaut f’(2) = 1 et (T) passe par A(2 ; 2), d’où y = 1(x - 2) + 2 = x.')">$(T) : y = x$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 3, false, 'La fonction dérivée est f’(x) = (1/2)x, donc au point d’abscisse x = 2, f’(2) = (1/2)×2 = 1.')">$(T) : y = \dfrac{1}{2}x + 1$</button>
+      </div>
+      <div class="feedback" id="fb3"></div>
+    </div>
+  </section>
+
+  <!-- TEMPS 4 : INSTITUTIONNALISATION -->
+  <section class="card">
+    <span class="step-badge">Temps 4 • Institutionnalisation & Rédaction type</span>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <h2 style="margin: 0;">Synthèse mathématique (Définition du nombre dérivé & Tangente)</h2>
+      <button class="btn-reveal" id="btnReveal" onclick="toggleDemonstration()">👁️ Afficher la synthèse et le calcul de limite</button>
+    </div>
+
+    <div id="blocDemonstration">
+      <p><strong>1. Calcul du taux d'accroissement entre $2$ et $2 + h$ ($h \neq 0$) :</strong></p>
+      <p>$$f(2+h) - f(2) = \left[\dfrac{1}{4}(2+h)^2 + 1\right] - 2 = \dfrac{1}{4}(4 + 4h + h^2) - 1 = h + \dfrac{1}{4}h^2 = h\left(1 + \dfrac{1}{4}h\right)$$</p>
+      <p>D'où, pour tout $h \neq 0$ : $\tau(h) = \dfrac{f(2+h) - f(2)}{h} = 1 + \dfrac{1}{4}h$.</p>
+
+      <p style="margin-top: 10px;"><strong>2. Passage à la limite lorsque $h \to 0$ :</strong></p>
+      <p>$$\lim_{h \to 0} \tau(h) = \lim_{h \to 0} \left(1 + \dfrac{1}{4}h\right) = 1 \in \mathbb{R}$$</p>
+      <p>Ainsi, $f$ est dérivable en $2$ et son <strong>nombre dérivé en $2$</strong> vaut $f'(2) = 1$.</p>
+
+      <p style="background: #f0fdfa; border-left: 4px solid var(--teal); padding: 12px 16px; border-radius: 6px; margin-top: 10px;">
+        <strong>Interprétation géométrique :</strong> Lorsque $h \to 0$, la sécante $(AM)$ pivote autour de $A(2 ; 2)$ et admet pour position limite la <strong>tangente $(T)$</strong> à $\mathcal{C}_f$ en $A$, de coefficient directeur $f'(2) = 1$ et d'équation :
+        $$y = f'(2)(x - 2) + f(2) \iff y = 1(x - 2) + 2 \iff y = x$$
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  let timerAnim = null;
+
+  function f(x) {
+    return 0.25 * x * x + 1.0;
+  }
+
+  function dessinerVue(canvasId, xMin, xMax, yMin, yMax, h, estZoom) {
+    const cv = document.getElementById(canvasId);
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    const pad = 34;
+    const W = cv.width - 2 * pad;
+    const H = cv.height - 2 * pad;
+
+    const toPxX = (x) => pad + ((x - xMin) / (xMax - xMin)) * W;
+    const toPxY = (y) => pad + H - ((y - yMin) / (yMax - yMin)) * H;
+
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    const stepGrid = estZoom ? 0.2 : 1;
+    for (let gx = Math.ceil(xMin / stepGrid) * stepGrid; gx <= xMax; gx += stepGrid) {
+      const px = toPxX(gx);
+      ctx.beginPath(); ctx.moveTo(px, pad); ctx.lineTo(px, pad + H); ctx.stroke();
+    }
+    for (let gy = Math.ceil(yMin / stepGrid) * stepGrid; gy <= yMax; gy += stepGrid) {
+      const py = toPxY(gy);
+      ctx.beginPath(); ctx.moveTo(pad, py); ctx.lineTo(pad + W, py); ctx.stroke();
+    }
+
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 1.6;
+    if (xMin <= 0 && xMax >= 0) {
+      ctx.beginPath(); ctx.moveTo(toPxX(0), pad); ctx.lineTo(toPxX(0), pad + H); ctx.stroke();
+    }
+    if (yMin <= 0 && yMax >= 0) {
+      ctx.beginPath(); ctx.moveTo(pad, toPxY(0)); ctx.lineTo(pad + W, toPxY(0)); ctx.stroke();
+    }
+
+    // Tangente (T) : y = x (verte)
+    ctx.strokeStyle = "#16a34a";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(toPxX(xMin), toPxY(xMin));
+    ctx.lineTo(toPxX(xMax), toPxY(xMax));
+    ctx.stroke();
+
+    // Courbe Cf (bleue)
+    ctx.strokeStyle = "#2563eb";
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    const steps = 160;
+    for (let i = 0; i <= steps; i++) {
+      const x = xMin + (i / steps) * (xMax - xMin);
+      const px = toPxX(x), py = toPxY(f(x));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Sécante (AM) si h != 0 (orange)
+    const xA = 2, yA = 2;
+    const xM = 2 + h, yM = f(xM);
+
+    if (Math.abs(h) > 0.001) {
+      const pente = (yM - yA) / h;
+      const yLeft = yA + pente * (xMin - xA);
+      const yRight = yA + pente * (xMax - xA);
+
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(toPxX(xMin), toPxY(yLeft));
+      ctx.lineTo(toPxX(xMax), toPxY(yRight));
+      ctx.stroke();
+
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(toPxX(xA), toPxY(yA));
+      ctx.lineTo(toPxX(xM), toPxY(yA));
+      ctx.lineTo(toPxX(xM), toPxY(yM));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Point A(2 ; 2)
+    ctx.fillStyle = "#1e3a8a";
+    ctx.beginPath(); ctx.arc(toPxX(xA), toPxY(yA), 6, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px Segoe UI";
+    ctx.fillText("A(2 ; 2)", toPxX(xA) - 48, toPxY(yA) - 10);
+
+    // Point M
+    if (Math.abs(h) > 0.001) {
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath(); ctx.arc(toPxX(xM), toPxY(yM), 6, 0, 2 * Math.PI); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "#b91c1c"; ctx.font = "bold 13px Segoe UI";
+      ctx.fillText("M", toPxX(xM) + 10, toPxY(yM) - 8);
+    }
+
+    // Légende
+    ctx.font = "bold 11px Segoe UI";
+    ctx.fillStyle = "#2563eb"; ctx.fillText("— Courbe Cf", pad + 8, pad + 14);
+    ctx.fillStyle = "#16a34a"; ctx.fillText("— Tangente (T)", pad + 95, pad + 14);
+    ctx.fillStyle = "#d97706"; ctx.fillText("— Sécante (AM)", pad + 195, pad + 14);
+  }
+
+  function dessinerTout() {
+    let h = parseFloat(document.getElementById("sliderH").value);
+    if (Math.abs(h) < 0.01) h = 0.0;
+
+    const xM = 2 + h;
+    const yM = f(xM);
+
+    document.getElementById("lblH").textContent = h.toFixed(2);
+    document.getElementById("lblXM").textContent = xM.toFixed(2);
+    document.getElementById("valM").textContent = "(" + xM.toFixed(2) + " ; " + yM.toFixed(2) + ")";
+
+    if (Math.abs(h) < 0.01) {
+      document.getElementById("valPente").textContent = "Indéfini (h = 0)";
+    } else {
+      const pente = (yM - 2) / h;
+      document.getElementById("valPente").textContent = pente.toFixed(3);
+    }
+
+    dessinerVue("cvGlobal", -0.5, 4.5, -0.2, 6.2, h, false);
+    dessinerVue("cvZoom", 1.2, 2.8, 1.2, 2.8, h, true);
+  }
+
+  function animerVersZero() {
+    if (timerAnim) clearInterval(timerAnim);
+    const slider = document.getElementById("sliderH");
+    let h = 1.80;
+    slider.value = h.toFixed(2);
+    dessinerTout();
+    timerAnim = setInterval(() => {
+      h -= 0.05;
+      if (h <= 0.05) {
+        h = 0.05;
+        slider.value = "0.05";
+        dessinerTout();
+        clearInterval(timerAnim);
+        timerAnim = null;
+        return;
+      }
+      slider.value = h.toFixed(2);
+      dessinerTout();
+    }, 55);
+  }
+
+  function animerVersZeroGauche() {
+    if (timerAnim) clearInterval(timerAnim);
+    const slider = document.getElementById("sliderH");
+    let h = -1.80;
+    slider.value = h.toFixed(2);
+    dessinerTout();
+    timerAnim = setInterval(() => {
+      h += 0.05;
+      if (h >= -0.05) {
+        h = -0.05;
+        slider.value = "-0.05";
+        dessinerTout();
+        clearInterval(timerAnim);
+        timerAnim = null;
+        return;
+      }
+slider.value = h.toFixed(2);
+dessinerTout();
+}, 55);
+}
+function reinitialiserH() {
+if (timerAnim) clearInterval(timerAnim);
+document.getElementById("sliderH").value = "1.60";
+dessinerTout();
+}
+function toggleModeClasse() {
+document.body.classList.toggle("mode-classe");
+const btn = document.getElementById("btnModeClasse");
+btn.classList.toggle("active");
+btn.textContent = document.body.classList.contains("mode-classe")
+? "🖥️ Quitter Mode Vidéoprojecteur"
+: "🖥️ Mode Vidéoprojecteur (Classe)";
+}
+function verifierQCM(btn, numQ, estCorrect, message) {
+const parent = btn.parentElement;
+parent.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("correct", "wrong"));
+btn.classList.add(estCorrect ? "correct" : "wrong");
+const fb = document.getElementById("fb" + numQ);
+fb.style.display = "block";
+fb.className = "feedback " + (estCorrect ? "ok" : "err");
+fb.textContent = (estCorrect ? "✔ " : "✖ ") + message;
+}
+function toggleDemonstration() {
+const bloc = document.getElementById("blocDemonstration");
+const btn = document.getElementById("btnReveal");
+const visible = (bloc.style.display === "block");
+bloc.style.display = visible ? "none" : "block";
+btn.textContent = visible
+? "👁️ Afficher la synthèse et le calcul de limite"
+: "🙈 Masquer la synthèse";
+if (!visible && window.renderMathInElement) {
+renderMathInElement(bloc, {delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}]});
+}
+}
+dessinerTout();
+</script>
+</body>
+</html>
+
+
