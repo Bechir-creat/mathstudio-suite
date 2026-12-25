@@ -359,10 +359,20 @@ afficherCatalogue();
       topDiv.appendChild(pDesc);
       topDiv.appendChild(divDid);
 
-      const link = document.createElement("a");
+            const link = document.createElement("a");
       link.className = act.acces === "gratuit" ? "btn-open" : "btn-open pack-btn";
-      link.href = act.lien;
+
+      if (act.acces === "pack") {
+        const slash = String.fromCharCode(47);
+        const msg = encodeURIComponent("Bonjour, je souhaite commander l'accès au Pack Révision contenant l'activité : « " + act.titre + " » (5 TND / 3 €).");
+        link.href = "https:" + slash + slash + "wa.me" + slash + "21698582245?text=" + msg;
+        link.target = "_blank";
+      } else {
+        link.href = act.lien;
+      }
+
       link.textContent = act.texteBouton;
+
 
       card.appendChild(topDiv);
       card.appendChild(link);
