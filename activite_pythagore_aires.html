@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activité Interactive — Théorème de Pythagore et aires des carrés (Collège 8ᵉ / 9ᵉ)</title>
+  <link rel="stylesheet" href="katex/katex.min.css" />
+  <script defer src="katex/katex.min.js"></script>
+  <script defer src="katex/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <style>
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --amber: #d97706;
+      --green: #16a34a;
+      --red: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --scale-font: 1rem;
+    }
+    body.mode-classe { --scale-font: 1.22rem; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--scale-font);
+      line-height: 1.6;
+      padding-bottom: 50px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .meta-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .tag {
+      background: rgba(255,255,255,0.18);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    header h1 { font-size: 1.45rem; font-weight: 800; }
+    .toolbar-classe { display: flex; gap: 10px; align-items: center; }
+    .btn-tool {
+      background: #fff;
+      color: var(--navy);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+    .btn-tool.active { background: var(--amber); color: #fff; }
+
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    h2 { color: var(--navy-dark); font-size: 1.3rem; margin-bottom: 12px; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 880px) { .workspace { grid-template-columns: 1fr; } }
+
+    canvas {
+      width: 100%;
+      height: 410px;
+      background: #fff;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+    }
+    .panel-controls {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .slider-group { margin-bottom: 14px; }
+    .slider-group label { font-weight: 800; color: var(--navy); display: block; margin-bottom: 4px; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+
+    .aires-box {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.96rem;
+    }
+    .aires-box.egalite {
+      background: #dcfce7;
+      border-color: var(--green);
+    }
+
+    .conjecture-box {
+      background: #fefce8;
+      border-left: 5px solid var(--amber);
+      padding: 16px 20px;
+      border-radius: 8px;
+    }
+
+    .qcm-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+    .qcm-title { font-weight: 700; margin-bottom: 10px; color: var(--navy-dark); }
+    .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .opt-btn:hover { border-color: var(--blue); background: #eff6ff; }
+    .opt-btn.correct { border-color: var(--green); background: #dcfce7; font-weight: 700; }
+    .opt-btn.wrong { border-color: var(--red); background: #fee2e2; }
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback.ok { background: #dcfce7; color: #14532d; border-left: 4px solid var(--green); }
+    .feedback.err { background: #fef2f2; color: #7f1d1d; border-left: 4px solid var(--red); }
+
+    .btn-reveal {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.98rem;
+    }
+    #blocDemonstration { display: none; margin-top: 18px; border-top: 2px dashed var(--border); padding-top: 18px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="meta-tags">
+      <span class="tag">Collège • 8ᵉ & 9ᵉ Année</span>
+      <span class="tag">Géométrie plane • Théorème de Pythagore (GeomStudio)</span>
+      <span class="tag">Support de Classe Interactif</span>
+    </div>
+    <h1>Théorème de Pythagore : Comparaison dynamique des aires des carrés</h1>
+  </div>
+  <div class="toolbar-classe">
+    <a href="banque.html" class="btn-tool">← Banque d'Activités</a>
+    <button class="btn-tool" id="btnModeClasse" onclick="toggleModeClasse()">🖥️ Mode Vidéoprojecteur (Classe)</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="card">
+    <span class="step-badge">Énoncé de l'activité</span>
+    <p>
+      Soit $ABC$ un triangle tel que $AB = 4\text{ cm}$ et $AC = 3\text{ cm}$. On construit extérieurement sur chacun des trois côtés du triangle un carré.
+      On fait varier l'angle $\widehat{BAC}$ entre $50^\circ$ et $130^\circ$.
+    </p>
+    <p style="margin-top: 8px; font-weight: 700; color: var(--navy);">
+      Objectif : Comparer la somme des aires des deux petits carrés ($AB^2 + AC^2$) à l'aire du grand carré ($BC^2$) selon la nature du triangle $ABC$.
+    </p>
+  </section>
+
+  <!-- TEMPS 1 : OBSERVATION GÉOMÉTRIQUE -->
+  <section class="card">
+    <span class="step-badge">Temps 1 • Observation géométrique et comparaison des aires</span>
+    <h2>Faire varier l'angle $\widehat{BAC}$ et observer les trois carrés</h2>
+
+    <div class="workspace">
+      <div>
+        <canvas id="cvPyth" width="540" height="410"></canvas>
+      </div>
+
+      <div class="panel-controls">
+        <div class="slider-group">
+          <label for="sliderAngle">Mesure de l'angle : $\widehat{BAC} =$ <span id="lblAngle" style="color: var(--blue);">90</span>$^\circ$</label>
+          <input type="range" id="sliderAngle" min="50" max="130" step="1" value="90" oninput="dessinerPythagore()" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-tool" style="background: var(--amber); color: #fff;" onclick="fixerAngle(65)">Angle aigu ($65^\circ$)</button>
+          <button class="btn-tool" style="background: var(--green); color: #fff;" onclick="fixerAngle(90)">Angle droit ($90^\circ$)</button>
+          <button class="btn-tool" style="background: var(--navy); color: #fff;" onclick="fixerAngle(115)">Angle obtus ($115^\circ$)</button>
+        </div>
+
+        <div class="aires-box egalite" id="boxAires">
+          <div><strong>Aire carré sur $[AB]$ :</strong> $AB^2 = 4^2 = \mathbf{16,00\text{ cm}^2}$</div>
+          <div><strong>Aire carré sur $[AC]$ :</strong> $AC^2 = 3^2 = \mathbf{9,00\text{ cm}^2}$</div>
+          <div style="margin-top: 6px; padding-top: 6px; border-top: 1px solid #94a3b8;">
+            <strong>Somme $AB^2 + AC^2 =$</strong> <span id="valSomme" style="font-weight: 800; color: var(--blue);">25.00</span>$\text{ cm}^2$<br />
+            <strong>Aire carré sur $[BC]$ : $BC^2 =$</strong> <span id="valBC2" style="font-weight: 800; color: var(--teal);">25.00</span>$\text{ cm}^2$
+          </div>
+          <div id="verdictPyth" style="margin-top: 8px; font-weight: 800; color: #166534;">
+            ✔ Triangle rectangle en $A$ : $AB^2 + AC^2 = BC^2$ !
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEMPS 2 : CONJECTURE -->
+  <section class="card">
+    <span class="step-badge">Temps 2 • Observation en classe</span>
+    <div class="conjecture-box">
+      <strong>À observer avec la classe :</strong>
+      Pour quelle valeur précise de l'angle $\widehat{BAC}$ l'aire du grand carré vert ($BC^2$) est-elle exactement égale à la somme des aires des deux carrés bleus ($AB^2 + AC^2$) ?
+      Que se passe-t-il lorsque $\widehat{BAC} < 90^\circ$ ou $\widehat{BAC} > 90^\circ$ ?
+    </div>
+  </section>
+  <!-- TEMPS 3 : QUESTIONS DE VÉRIFICATION -->
+  <section class="card">
+    <span class="step-badge">Temps 3 • Questions de vérification</span>
+    <h2>Appliquer le théorème de Pythagore et sa réciproque</h2>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 1 — Soit $ABC$ un triangle rectangle en $A$ tel que $AB = 6\text{ cm}$ et $AC = 8\text{ cm}$. Combien mesure l'hypoténuse $[BC]$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 1, true, 'Exact ! BC² = AB² + AC² = 36 + 64 = 100, d’où BC = √100 = 10 cm.')">$BC = 10\text{ cm}$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 1, false, 'Attention : il faut additionner les carrés des deux côtés (6² + 8² = 100) puis prendre la racine carrée, et non additionner 6 + 8.')">$BC = 14\text{ cm}$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 1, false, '100 cm² est l’aire du carré BC² ; la longueur BC vaut √100 = 10 cm.')">$BC = 100\text{ cm}$</button>
+      </div>
+      <div class="feedback" id="fb1"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 2 — Soit $EFG$ un triangle rectangle en $E$ tel que $FG = 13\text{ cm}$ (hypoténuse) et $EF = 5\text{ cm}$. Combien mesure $EG$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 2, true, 'Parfait ! EG² = FG² - EF² = 169 - 25 = 144, donc EG = √144 = 12 cm.')">$EG = 12\text{ cm}$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 2, false, 'Attention : [FG] est l’hypoténuse (côté opposé à l’angle droit E), donc FG² = EF² + EG² ⇒ EG² = FG² - EF².')">$EG = \sqrt{194}\text{ cm}$</button>
+      </div>
+      <div class="feedback" id="fb2"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 3 — Un triangle $MNP$ a pour côtés $MN = 5\text{ cm}$, $MP = 12\text{ cm}$ et $NP = 13\text{ cm}$. Est-il rectangle ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 3, true, 'Bravo ! Le plus grand côté est [NP] avec NP² = 169, et MN² + MP² = 25 + 144 = 169 : d’après la réciproque du théorème de Pythagore, MNP est rectangle en M.')">Oui, il est rectangle en $M$.</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 3, false, 'Calculez séparément NP² = 13² = 169 et MN² + MP² = 5² + 12² = 25 + 144 = 169 : ils sont égaux !')">Non, il n'est pas rectangle.</button>
+      </div>
+      <div class="feedback" id="fb3"></div>
+    </div>
+  </section>
+
+  <!-- TEMPS 4 : SYNTHÈSE RÉDIGÉE -->
+  <section class="card">
+    <span class="step-badge">Temps 4 • Rédaction type (Cours & Devoirs)</span>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <h2 style="margin: 0;">Énoncés et rédactions modèles (Direct & Réciproque)</h2>
+      <button class="btn-reveal" id="btnReveal" onclick="toggleDemonstration()">👁️ Afficher la rédaction modèle</button>
+    </div>
+
+    <div id="blocDemonstration">
+      <p><strong>1. Théorème de Pythagore (Calculer une longueur) :</strong></p>
+      <p>Dans le triangle $ABC$ <strong>rectangle en $A$</strong>, l'hypoténuse est $[BC]$. D'après le théorème de Pythagore :</p>
+      <p>$$BC^2 = AB^2 + AC^2$$</p>
+      <p>Pour $AB = 4\text{ cm}$ et $AC = 3\text{ cm}$ : $BC^2 = 4^2 + 3^2 = 16 + 9 = 25$, d'où $BC = \sqrt{25} = 5\text{ cm}$.</p>
+
+      <p style="background: #f0fdfa; border-left: 4px solid var(--teal); padding: 12px 16px; border-radius: 6px; margin-top: 10px;">
+        <strong>2. Réciproque du théorème de Pythagore (Prouver qu'un triangle est rectangle) :</strong><br />
+        Dans un triangle, si le carré de la longueur du plus grand côté est égal à la somme des carrés des longueurs des deux autres côtés ($BC^2 = AB^2 + AC^2$), alors ce triangle est rectangle en $A$.
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const AB_LEN = 4.0;
+  const AC_LEN = 3.0;
+
+  function dessinerCarreSurSegment(ctx, x1, y1, x2, y2, fillCol, strokeCol, label) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    // Normale extérieure (en coordonnées canvas où y descend)
+    const nx = dy;
+    const ny = -dx;
+
+    const x3 = x2 + nx;
+    const y3 = y2 + ny;
+    const x4 = x1 + nx;
+    const y4 = y1 + ny;
+
+    ctx.fillStyle = fillCol;
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.lineTo(x4, y4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    const cx = (x1 + x2 + x3 + x4) / 4;
+    const cy = (y1 + y2 + y3 + y4) / 4;
+    ctx.fillStyle = strokeCol;
+    ctx.font = "bold 13px Segoe UI";
+    ctx.textAlign = "center";
+    ctx.fillText(label, cx, cy + 4);
+  }
+
+  function dessinerPythagore() {
+    const cv = document.getElementById("cvPyth");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    const deg = parseFloat(document.getElementById("sliderAngle").value);
+    const rad = (deg * Math.PI) / 180;
+
+    // Loi des cosinus : BC² = AB² + AC² - 2·AB·AC·cos(A)
+    const bc2 = AB_LEN * AB_LEN + AC_LEN * AC_LEN - 2 * AB_LEN * AC_LEN * Math.cos(rad);
+    const bc = Math.sqrt(bc2);
+    const somme = AB_LEN * AB_LEN + AC_LEN * AC_LEN;
+
+    document.getElementById("lblAngle").textContent = deg.toFixed(0);
+    document.getElementById("valSomme").textContent = somme.toFixed(2);
+    document.getElementById("valBC2").textContent = bc2.toFixed(2);
+
+    const box = document.getElementById("boxAires");
+    const verdict = document.getElementById("verdictPyth");
+    if (Math.abs(deg - 90) < 0.5) {
+      box.classList.add("egalite");
+      verdict.style.color = "#166534";
+      verdict.textContent = "✔ Triangle rectangle en A : AB² + AC² = BC² (25 = 25) !";
+    } else if (deg < 90) {
+      box.classList.remove("egalite");
+      verdict.style.color = "#b45309";
+      verdict.textContent = "✖ Angle aigu (< 90°) : BC² < AB² + AC² (non rectangle)";
+    } else {
+      box.classList.remove("egalite");
+      verdict.style.color = "#1e3a8a";
+      verdict.textContent = "✖ Angle obtus (> 90°) : BC² > AB² + AC² (non rectangle)";
+    }
+
+    const sc = 26;
+    const Ax = 230, Ay = 235;
+    const Bx = Ax + AB_LEN * sc, By = Ay;
+    const Cx = Ax + AC_LEN * sc * Math.cos(rad);
+    const Cy = Ay - AC_LEN * sc * Math.sin(rad);
+
+    // Carrés extérieurs : B -> A (bas), A -> C (gauche), C -> B (hypoténuse)
+    dessinerCarreSurSegment(ctx, Bx, By, Ax, Ay, "rgba(37, 99, 235, 0.22)", "#1e3a8a", "AB² = 16");
+    dessinerCarreSurSegment(ctx, Ax, Ay, Cx, Cy, "rgba(59, 130, 246, 0.22)", "#2563eb", "AC² = 9");
+    dessinerCarreSurSegment(ctx, Cx, Cy, Bx, By, "rgba(15, 118, 110, 0.25)", "#0f766e", "BC² = " + bc2.toFixed(1));
+
+    // Triangle ABC
+    ctx.fillStyle = "#fefce8";
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(Ax, Ay); ctx.lineTo(Bx, By); ctx.lineTo(Cx, Cy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Symbole angle droit si 90°
+    if (Math.abs(deg - 90) < 0.5) {
+      ctx.strokeStyle = "#16a34a";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(Ax, Ay - 14, 14, 14);
+    }
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 14px Segoe UI";
+    ctx.fillText("A", Ax - 12, Ay + 16);
+    ctx.fillText("B", Bx + 10, By + 16);
+    ctx.fillText("C", Cx - 10, Cy - 10);
+  }
+
+  function fixerAngle(deg) {
+    document.getElementById("sliderAngle").value = deg.toString();
+    dessinerPythagore();
+  }
+
+  function toggleModeClasse() {
+    document.body.classList.toggle("mode-classe");
+    const btn = document.getElementById("btnModeClasse");
+    btn.classList.toggle("active");
+    btn.textContent = document.body.classList.contains("mode-classe")
+      ? "🖥️ Quitter Mode Vidéoprojecteur"
+      : "🖥️ Mode Vidéoprojecteur (Classe)";
+  }
+
+  function verifierQCM(btn, numQ, estCorrect, message) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("correct", "wrong"));
+    btn.classList.add(estCorrect ? "correct" : "wrong");
+
+    const fb = document.getElementById("fb" + numQ);
+    fb.style.display = "block";
+    fb.className = "feedback " + (estCorrect ? "ok" : "err");
+    fb.textContent = (estCorrect ? "✔ " : "✖ ") + message;
+  }
+
+  function toggleDemonstration() {
+    const bloc = document.getElementById("blocDemonstration");
+    const btn = document.getElementById("btnReveal");
+    const visible = (bloc.style.display === "block");
+    bloc.style.display = visible ? "none" : "block";
+    btn.textContent = visible
+      ? "👁️ Afficher la rédaction modèle"
+      : "🙈 Masquer la rédaction";
+    if (!visible && window.renderMathInElement) {
+      renderMathInElement(bloc, {delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}]});
+    }
+  }
+
+  dessinerPythagore();
+</script>
+</body>
+</html>

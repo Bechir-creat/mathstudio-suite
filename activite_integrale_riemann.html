@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activité Interactive — Intégrale définie et calcul d'aire (Baccalauréat)</title>
+  <link rel="stylesheet" href="katex/katex.min.css" />
+  <script defer src="katex/katex.min.js"></script>
+  <script defer src="katex/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <style>
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --amber: #d97706;
+      --green: #16a34a;
+      --red: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --scale-font: 1rem;
+    }
+    body.mode-classe { --scale-font: 1.22rem; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--scale-font);
+      line-height: 1.6;
+      padding-bottom: 50px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .meta-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .tag {
+      background: rgba(255,255,255,0.18);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    header h1 { font-size: 1.45rem; font-weight: 800; }
+    .toolbar-classe { display: flex; gap: 10px; align-items: center; }
+    .btn-tool {
+      background: #fff;
+      color: var(--navy);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+    .btn-tool.active { background: var(--amber); color: #fff; }
+
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    h2 { color: var(--navy-dark); font-size: 1.3rem; margin-bottom: 12px; }
+
+    .control-bar {
+      background: #eff6ff;
+      border: 2px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .slider-group { flex: 1; min-width: 260px; }
+    .slider-group label { font-weight: 800; color: var(--navy); display: block; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .readout { display: flex; gap: 12px; flex-wrap: wrap; }
+    .metric {
+      background: #fff;
+      border: 1px solid #93c5fd;
+      border-radius: 10px;
+      padding: 9px 14px;
+      text-align: center;
+      min-width: 150px;
+    }
+    .metric > span { display: block; font-size: 0.82rem; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
+    .metric strong { font-size: 1.15rem; color: var(--navy); }
+
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 20px;
+    }
+    .canvas-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fafafa;
+      text-align: center;
+    }
+    .canvas-box h4 { color: var(--navy); font-size: 0.98rem; margin-bottom: 8px; }
+    canvas {
+      width: 100%;
+      height: 300px;
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .conjecture-box {
+      background: #fefce8;
+      border-left: 5px solid var(--amber);
+      padding: 16px 20px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .qcm-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+    .qcm-title { font-weight: 700; margin-bottom: 10px; color: var(--navy-dark); }
+    .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .opt-btn:hover { border-color: var(--blue); background: #eff6ff; }
+    .opt-btn.correct { border-color: var(--green); background: #dcfce7; font-weight: 700; }
+    .opt-btn.wrong { border-color: var(--red); background: #fee2e2; }
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback.ok { background: #dcfce7; color: #14532d; border-left: 4px solid var(--green); }
+    .feedback.err { background: #fef2f2; color: #7f1d1d; border-left: 4px solid var(--red); }
+
+    .btn-reveal {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.98rem;
+    }
+    #blocDemonstration { display: none; margin-top: 18px; border-top: 2px dashed var(--border); padding-top: 18px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="meta-tags">
+      <span class="tag">4ᵉ Année / Baccalauréat</span>
+      <span class="tag">Analyse • Calcul intégral & Aires</span>
+      <span class="tag">Support de Classe Interactif</span>
+    </div>
+    <h1>Calcul intégral : Encadrement d'une aire sous une courbe par des rectangles</h1>
+  </div>
+  <div class="toolbar-classe">
+    <a href="banque.html" class="btn-tool">← Banque d'Activités</a>
+    <button class="btn-tool" id="btnModeClasse" onclick="toggleModeClasse()">🖥️ Mode Vidéoprojecteur (Classe)</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="card">
+    <span class="step-badge">Énoncé de l'activité</span>
+    <p>
+      Soit $f$ la fonction définie et continue sur $[0 ; 2]$ par $f(x) = \dfrac{1}{2}x^2 + 1$, et $\mathcal{C}_f$ sa courbe représentative dans un repère orthonormé $(O, \vec{i}, \vec{j})$.
+      On partage l'intervalle $[0 ; 2]$ en $n$ sous-intervalles de même amplitude $\dfrac{2}{n}$ ($n \in \mathbb{N}^*$).
+    </p>
+    <p style="margin-top: 8px; font-weight: 700; color: var(--navy);">
+      Objectif : Encadrer l'aire $\mathcal{A}$ du domaine situé sous $\mathcal{C}_f$ entre $x = 0$ et $x = 2$ à l'aide de rectangles, puis calculer sa valeur exacte par une primitive.
+    </p>
+  </section>
+
+  <!-- TEMPS 1 : APPROCHE GÉOMÉTRIQUE -->
+  <section class="card">
+    <span class="step-badge">Temps 1 • Méthode géométrique (Encadrement par des rectangles)</span>
+    <h2>Augmenter le nombre $n$ de rectangles inférieurs et supérieurs</h2>
+
+    <div class="control-bar">
+      <div class="slider-group">
+        <label for="sliderN">Nombre de subdivisions : $n =$ <span id="lblN" style="color: var(--blue);">4</span> &nbsp; (largeur d'un rectangle : $\dfrac{2}{n} =$ <span id="lblPas">0.50</span>)</label>
+        <input type="range" id="sliderN" min="2" max="40" step="1" value="4" oninput="dessinerTout()" />
+      </div>
+      <div class="readout">
+        <div class="metric">
+          <span>Somme inférieure</span>
+          <strong>$s_n =$ <span id="valInf">2.875</span></strong>
+        </div>
+        <div class="metric" style="border-color: var(--amber); background: #fffbeb;">
+          <span>Somme supérieure</span>
+          <strong style="color: var(--amber);">$S_n =$ <span id="valSup">3.875</span></strong>
+        </div>
+        <div class="metric" style="border-color: var(--teal); background: #f0fdfa;">
+          <span>Aire exacte $\int_0^2 f(x)\,\mathrm{d}x$</span>
+          <strong style="color: var(--teal);">$\dfrac{10}{3} \approx 3.333$</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas-grid">
+      <div class="canvas-box">
+        <h4>1. Rectangles inscrits (Somme inférieure $s_n$)</h4>
+        <canvas id="cvInf" width="480" height="300"></canvas>
+      </div>
+      <div class="canvas-box">
+        <h4>2. Rectangles circonscrits (Somme supérieure $S_n$)</h4>
+        <canvas id="cvSup" width="480" height="300"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEMPS 2 : OBSERVATION -->
+  <section class="card">
+    <span class="step-badge">Temps 2 • Observation graphique et numérique</span>
+    <div class="conjecture-box">
+      <div>
+        <strong>À observer en classe :</strong> Que devient l'écart $S_n - s_n$ lorsque le nombre $n$ de subdivisions devient grand ($n = 20$, $n = 40$) ?
+        Vers quelle valeur commune convergent les deux sommes $s_n$ et $S_n$ ?
+      </div>
+      <button class="btn-tool" style="background: var(--teal); color: #fff;" onclick="fixerN(40)">🔍 Passer à $n = 40$ subdivisions</button>
+    </div>
+  </section>
+  <!-- TEMPS 3 : QCM DE VÉRIFICATION -->
+  <section class="card">
+    <span class="step-badge">Temps 3 • Questions de vérification</span>
+    <h2>Contrôler les étapes du calcul d'aire</h2>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 1 — Pourquoi les rectangles inférieurs ont-ils pour hauteur $f(x_k)$ (à gauche de chaque intervalle $[x_k ; x_{k+1}]$) ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 1, true, 'Exact ! Comme f est croissante sur [0 ; 2], son minimum sur [x_k ; x_{k+1}] est atteint à l’extrémité gauche x_k.')">Car la fonction $f$ est croissante sur $[0 ; 2]$.</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 1, false, 'Attention : si f était décroissante, le minimum sur [x_k ; x_{k+1}] serait atteint à droite en x_{k+1}.')">Car la fonction $f$ est décroissante sur $[0 ; 2]$.</button>
+      </div>
+      <div class="feedback" id="fb1"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 2 — Que vaut l'écart $S_n - s_n$ entre les deux sommes de rectangles pour tout $n \ge 1$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 2, true, 'Parfait ! Par télescopage, S_n - s_n = (2/n)[f(2) - f(0)] = (2/n)(3 - 1) = 4/n, qui tend vers 0 quand n → +∞.')">$S_n - s_n = \dfrac{2}{n}\big(f(2) - f(0)\big) = \dfrac{4}{n}$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 2, false, 'L’écart diminue proportionnellement à 1/n : plus il y a de rectangles, plus l’encadrement est fin.')">$S_n - s_n = 2$</button>
+      </div>
+      <div class="feedback" id="fb2"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 3 — Quelle est une primitive $F$ de $f(x) = \dfrac{1}{2}x^2 + 1$ sur $[0 ; 2]$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 3, false, 'Attention : la dérivée de (1/2)x³ + x vaut (3/2)x² + 1 (et non (1/2)x² + 1).')">$F(x) = \dfrac{1}{2}x^3 + x$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 3, true, 'Exact ! La dérivée de x³/6 est 3x²/6 = (1/2)x², donc F(x) = (1/6)x³ + x est bien une primitive de f.')">$F(x) = \dfrac{1}{6}x^3 + x$</button>
+      </div>
+      <div class="feedback" id="fb3"></div>
+    </div>
+  </section>
+
+  <!-- TEMPS 4 : MÉTHODE ALGÉBRIQUE -->
+  <section class="card">
+    <span class="step-badge">Temps 4 • Méthode algébrique (Calcul par primitive)</span>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <h2 style="margin: 0;">Rédaction complète du calcul exact de l'intégrale</h2>
+      <button class="btn-reveal" id="btnReveal" onclick="toggleDemonstration()">👁️ Afficher la rédaction complète</button>
+    </div>
+
+    <div id="blocDemonstration">
+      <p><strong>1. Signe de la fonction :</strong> Pour tout $x \in [0 ; 2]$, $f(x) = \dfrac{1}{2}x^2 + 1 > 0$. L'aire $\mathcal{A}$ du domaine (en unités d'aire) est donc égale à l'intégrale $\displaystyle \int_0^2 f(x)\,\mathrm{d}x$.</p>
+      <p style="margin-top: 8px;"><strong>2. Recherche d'une primitive :</strong> La fonction $f$ est continue sur $[0 ; 2]$ et admet pour primitive la fonction $F$ définie par :</p>
+      <p>$$F(x) = \dfrac{1}{2} \times \dfrac{x^3}{3} + x = \dfrac{1}{6}x^3 + x$$</p>
+      <p style="margin-top: 8px;"><strong>3. Calcul de l'intégrale :</strong></p>
+      <p>$$\mathcal{A} = \int_0^2 \left(\dfrac{1}{2}x^2 + 1\right)\mathrm{d}x = \Big[F(x)\Big]_0^2 = F(2) - F(0) = \left(\dfrac{8}{6} + 2\right) - 0 = \dfrac{4}{3} + 2 = \dfrac{10}{3}\text{ u.a.}$$</p>
+      <p style="background: #f0fdfa; border-left: 4px solid var(--teal); padding: 12px 16px; border-radius: 6px; margin-top: 10px;">
+        <strong>Conclusion :</strong> L'aire exacte sous la courbe vaut $\mathcal{A} = \dfrac{10}{3} \approx 3,333\text{ u.a.}$, valeur encadrée de plus en plus finement par $s_n \le \dfrac{10}{3} \le S_n$.
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function f(x) {
+    return 0.5 * x * x + 1.0;
+  }
+
+  function dessinerGraphique(canvasId, n, estSuperieur) {
+    const cv = document.getElementById(canvasId);
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    const padL = 44, padR = 24, padT = 24, padB = 34;
+    const W = cv.width - padL - padR;
+    const H = cv.height - padT - padB;
+
+    const toPxX = (x) => padL + (x / 2.2) * W;
+    const toPxY = (y) => padT + H - (y / 3.4) * H;
+
+    // Grille
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    for (let gx = 0.5; gx <= 2.0; gx += 0.5) {
+      ctx.beginPath(); ctx.moveTo(toPxX(gx), padT); ctx.lineTo(toPxX(gx), padT + H); ctx.stroke();
+    }
+    for (let gy = 1; gy <= 3; gy += 1) {
+      ctx.beginPath(); ctx.moveTo(padL, toPxY(gy)); ctx.lineTo(padL + W, toPxY(gy)); ctx.stroke();
+    }
+
+    // Rectangles
+    const pas = 2.0 / n;
+    for (let k = 0; k < n; k++) {
+      const x0 = k * pas;
+      const x1 = (k + 1) * pas;
+      const hVal = estSuperieur ? f(x1) : f(x0);
+
+      const px0 = toPxX(x0);
+      const px1 = toPxX(x1);
+      const pyTop = toPxY(hVal);
+      const pyBot = toPxY(0);
+
+      ctx.fillStyle = estSuperieur ? "rgba(217, 119, 6, 0.25)" : "rgba(37, 99, 235, 0.25)";
+      ctx.strokeStyle = estSuperieur ? "#d97706" : "#2563eb";
+      ctx.lineWidth = n > 25 ? 0.8 : 1.4;
+      ctx.fillRect(px0, pyTop, px1 - px0, pyBot - pyTop);
+      ctx.strokeRect(px0, pyTop, px1 - px0, pyBot - pyTop);
+    }
+
+    // Axes
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + H); ctx.lineTo(padL + W, padT + H);
+    ctx.stroke();
+
+    // Graduations
+    ctx.fillStyle = "#475569";
+    ctx.font = "11px Segoe UI";
+    ctx.textAlign = "center";
+    [0, 0.5, 1, 1.5, 2].forEach(gx => ctx.fillText(gx.toString(), toPxX(gx), padT + H + 15));
+    ctx.textAlign = "right";
+    [0, 1, 2, 3].forEach(gy => ctx.fillText(gy.toString(), padL - 6, toPxY(gy) + 4));
+
+    // Courbe Cf
+    ctx.strokeStyle = "#0f766e";
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    for (let x = 0; x <= 2.05; x += 0.02) {
+      const px = toPxX(x), py = toPxY(f(x));
+      if (x === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  function dessinerTout() {
+    const n = parseInt(document.getElementById("sliderN").value, 10);
+    const pas = 2.0 / n;
+    let sInf = 0, sSup = 0;
+
+    for (let k = 0; k < n; k++) {
+      sInf += pas * f(k * pas);
+      sSup += pas * f((k + 1) * pas);
+    }
+
+    document.getElementById("lblN").textContent = n.toString();
+    document.getElementById("lblPas").textContent = pas.toFixed(3);
+    document.getElementById("valInf").textContent = sInf.toFixed(3);
+    document.getElementById("valSup").textContent = sSup.toFixed(3);
+
+    dessinerGraphique("cvInf", n, false);
+    dessinerGraphique("cvSup", n, true);
+  }
+
+  function fixerN(val) {
+    document.getElementById("sliderN").value = val.toString();
+    dessinerTout();
+  }
+
+  function toggleModeClasse() {
+    document.body.classList.toggle("mode-classe");
+    const btn = document.getElementById("btnModeClasse");
+    btn.classList.toggle("active");
+    btn.textContent = document.body.classList.contains("mode-classe")
+      ? "🖥️ Quitter Mode Vidéoprojecteur"
+      : "🖥️ Mode Vidéoprojecteur (Classe)";
+  }
+
+  function verifierQCM(btn, numQ, estCorrect, message) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("correct", "wrong"));
+    btn.classList.add(estCorrect ? "correct" : "wrong");
+
+    const fb = document.getElementById("fb" + numQ);
+    fb.style.display = "block";
+    fb.className = "feedback " + (estCorrect ? "ok" : "err");
+    fb.textContent = (estCorrect ? "✔ " : "✖ ") + message;
+  }
+
+  function toggleDemonstration() {
+    const bloc = document.getElementById("blocDemonstration");
+    const btn = document.getElementById("btnReveal");
+    const visible = (bloc.style.display === "block");
+    bloc.style.display = visible ? "none" : "block";
+    btn.textContent = visible
+      ? "👁️ Afficher la rédaction complète"
+      : "🙈 Masquer la rédaction";
+    if (!visible && window.renderMathInElement) {
+      renderMathInElement(bloc, {delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}]});
+    }
+  }
+
+  dessinerTout();
+</script>
+</body>
+</html>

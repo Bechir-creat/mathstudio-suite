@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activité Interactive — Loi binomiale B(n, p) et Espérance (3ᵉ Sec. & Bac)</title>
+  <link rel="stylesheet" href="katex/katex.min.css" />
+  <script defer src="katex/katex.min.js"></script>
+  <script defer src="katex/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <style>
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --amber: #d97706;
+      --green: #16a34a;
+      --red: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --scale-font: 1rem;
+    }
+    body.mode-classe { --scale-font: 1.22rem; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--scale-font);
+      line-height: 1.6;
+      padding-bottom: 50px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .meta-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .tag {
+      background: rgba(255,255,255,0.18);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    header h1 { font-size: 1.45rem; font-weight: 800; }
+    .toolbar-classe { display: flex; gap: 10px; align-items: center; }
+    .btn-tool {
+      background: #fff;
+      color: var(--navy);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+    .btn-tool.active { background: var(--amber); color: #fff; }
+
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    h2 { color: var(--navy-dark); font-size: 1.3rem; margin-bottom: 12px; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 880px) { .workspace { grid-template-columns: 1fr; } }
+
+    canvas {
+      width: 100%;
+      height: 390px;
+      background: #fff;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+    }
+    .panel-controls {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .slider-group { margin-bottom: 14px; }
+    .slider-group label { font-weight: 800; color: var(--navy); display: block; margin-bottom: 4px; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+
+    .metric-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+    .metric-box div { margin-bottom: 5px; }
+
+    .conjecture-box {
+      background: #fefce8;
+      border-left: 5px solid var(--amber);
+      padding: 16px 20px;
+      border-radius: 8px;
+    }
+
+    .qcm-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+    .qcm-title { font-weight: 700; margin-bottom: 10px; color: var(--navy-dark); }
+    .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .opt-btn:hover { border-color: var(--blue); background: #eff6ff; }
+    .opt-btn.correct { border-color: var(--green); background: #dcfce7; font-weight: 700; }
+    .opt-btn.wrong { border-color: var(--red); background: #fee2e2; }
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback.ok { background: #dcfce7; color: #14532d; border-left: 4px solid var(--green); }
+    .feedback.err { background: #fef2f2; color: #7f1d1d; border-left: 4px solid var(--red); }
+
+    .btn-reveal {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.98rem;
+    }
+    #blocDemonstration { display: none; margin-top: 18px; border-top: 2px dashed var(--border); padding-top: 18px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="meta-tags">
+      <span class="tag">3ᵉ Année & Baccalauréat</span>
+      <span class="tag">Probabilités • Loi binomiale $\mathcal{B}(n ; p)$</span>
+      <span class="tag">Support de Classe Interactif</span>
+    </div>
+    <h1>Probabilités : Schéma de Bernoulli et Loi binomiale $\mathcal{B}(n ; p)$</h1>
+  </div>
+  <div class="toolbar-classe">
+    <a href="banque.html" class="btn-tool">← Banque d'Activités</a>
+    <button class="btn-tool" id="btnModeClasse" onclick="toggleModeClasse()">🖥️ Mode Vidéoprojecteur (Classe)</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="card">
+    <span class="step-badge">Énoncé de l'activité</span>
+    <p>
+      On répète $n$ fois de manière indépendante une même épreuve de Bernoulli comportant deux issues : « Succès » (de probabilité $p \in ]0 ; 1[$) et « Échec » (de probabilité $q = 1 - p$).
+      La variable aléatoire $X$ qui compte le nombre total de succès suit la loi binomiale $\mathcal{B}(n ; p)$.
+    </p>
+    <p style="margin-top: 8px; font-weight: 700; color: var(--navy);">
+      Objectif : Observer la répartition des probabilités $P(X = k) = C_n^k p^k (1 - p)^{n - k}$ selon $n$ et $p$, ainsi que le rôle de l'espérance mathématique $E(X) = np$.
+    </p>
+  </section>
+
+  <!-- TEMPS 1 : DIAGRAMME EN BÂTONS INTERACTIF -->
+  <section class="card">
+    <span class="step-badge">Temps 1 • Observation graphique (Diagramme en bâtons)</span>
+    <h2>Faire varier le nombre d'épreuves $n$ et la probabilité de succès $p$</h2>
+
+    <div class="workspace">
+      <div>
+        <canvas id="cvBinom" width="540" height="390"></canvas>
+      </div>
+
+      <div class="panel-controls">
+        <div class="slider-group">
+          <label for="sliderN">Nombre d'épreuves : $n =$ <span id="lblN" style="color: var(--blue);">10</span></label>
+          <input type="range" id="sliderN" min="2" max="25" step="1" value="10" oninput="dessinerBinomiale()" />
+        </div>
+
+        <div class="slider-group">
+          <label for="sliderP">Probabilité de succès : $p =$ <span id="lblP" style="color: var(--teal);">0.50</span></label>
+          <input type="range" id="sliderP" min="0.10" max="0.90" step="0.05" value="0.50" oninput="dessinerBinomiale()" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-tool" style="background: var(--navy); color: #fff;" onclick="fixerNP(10, 0.5)">Symétrique ($p = 0,5$)</button>
+          <button class="btn-tool" style="background: var(--amber); color: #fff;" onclick="fixerNP(12, 0.25)">Asymétrique ($p = 0,25$)</button>
+          <button class="btn-tool" style="background: var(--teal); color: #fff;" onclick="fixerNP(20, 0.5)">Cloche ($n = 20, p = 0,5$)</button>
+        </div>
+
+        <div class="metric-box">
+          <div><strong>Espérance mathématique :</strong> $E(X) = np =$ <span id="valEsp" style="font-weight: 800; color: var(--navy);">5.00</span></div>
+          <div><strong>Variance & Écart-type :</strong> $V(X) =$ <span id="valVar">2.50</span> &nbsp;|&nbsp; $\sigma(X) =$ <span id="valSigma">1.58</span></div>
+          <div style="margin-top: 6px; color: var(--teal); font-weight: 700;">
+            Probabilité d'au moins 1 succès : $P(X \ge 1) =$ <span id="valAuMoins1">0.9990</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEMPS 2 : CONJECTURE -->
+  <section class="card">
+    <span class="step-badge">Temps 2 • Observation en classe</span>
+    <div class="conjecture-box">
+      <strong>À observer avec la classe :</strong>
+      Où se situe le bâton le plus haut du diagramme par rapport à l'espérance $E(X) = np$ (trait vertical rouge) ?
+      Que devient la forme du diagramme lorsque $p = 0,5$ et que $n$ augmente ($n = 10$, puis $n = 20$) ?
+    </div>
+  </section>
+
+  <!-- TEMPS 3 : QUESTIONS DE VÉRIFICATION -->
+  <section class="card">
+    <span class="step-badge">Temps 3 • Questions de vérification</span>
+    <h2>Calculer des probabilités avec la loi binomiale</h2>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 1 — On lance $4$ fois de suite une pièce équilibrée ($n = 4$, $p = 0,5$). Quelle est la probabilité d'obtenir exactement $2$ fois « Pile » ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 1, true, 'Exact ! P(X = 2) = C_4^2 × (0,5)² × (0,5)² = 6 × (1/16) = 6/16 = 3/8 = 0,375.')">$P(X = 2) = \dfrac{3}{8} = 0,375$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 1, false, 'Attention : il ne faut pas oublier le coefficient binomial C_4^2 = 6 correspondant aux 6 chemins contenant 2 succès !')">$P(X = 2) = \dfrac{1}{16} = 0,0625$</button>
+      </div>
+      <div class="feedback" id="fb1"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 2 — Comment calcule-t-on le plus rapidement la probabilité $P(X \ge 1)$ d'obtenir au moins un succès ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 2, true, 'Parfait ! L’événement contraire de {X ≥ 1} est {X = 0} (aucun succès), donc P(X ≥ 1) = 1 - P(X = 0) = 1 - (1 - p)^n.')">$P(X \ge 1) = 1 - P(X = 0) = 1 - (1 - p)^n$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 2, false, 'Attention : P(X = 1) est la probabilité d’obtenir exactement 1 succès, et non au moins 1 succès.')">$P(X \ge 1) = P(X = 1)$</button>
+      </div>
+      <div class="feedback" id="fb2"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 3 — Un QCM comporte $20$ questions indépendantes avec $4$ choix chacune ($p = 0,25$). Si un élève répond au hasard, combien de bonnes réponses peut-il espérer en moyenne ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 3, true, 'Bravo ! L’espérance vaut E(X) = n × p = 20 × 0,25 = 5 bonnes réponses en moyenne.')">$E(X) = 5$ bonnes réponses</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 3, false, 'Calculez E(X) = n × p = 20 × 0,25 = 5 (et non 10, qui correspondrait à p = 0,5).')">$E(X) = 10$ bonnes réponses</button>
+      </div>
+      <div class="feedback" id="fb3"></div>
+    </div>
+  </section>
+
+  <!-- TEMPS 4 : MÉTHODE DE RÉDACTION -->
+  <section class="card">
+    <span class="step-badge">Temps 4 • Rédaction type (Baccalauréat)</span>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <h2 style="margin: 0;">Rédaction modèle pour justifier et utiliser une loi binomiale</h2>
+      <button class="btn-reveal" id="btnReveal" onclick="toggleDemonstration()">👁️ Afficher la rédaction modèle</button>
+    </div>
+
+    <div id="blocDemonstration">
+      <p><strong>1. Justification du modèle :</strong> On répète $n$ fois de manière <strong>identique et indépendante</strong> une épreuve de Bernoulli dont le succès a pour probabilité $p$. La variable aléatoire $X$ qui compte le nombre de succès suit donc la <strong>loi binomiale $\mathcal{B}(n ; p)$</strong>.</p>
+      <p style="margin-top: 8px;"><strong>2. Formules essentielles :</strong></p>
+      <ul style="margin: 6px 0 10px 24px;">
+        <li>Pour tout $k \in \{0, 1, \dots, n\}$ : $P(X = k) = C_n^k \, p^k \, (1 - p)^{n - k}$</li>
+        <li>Probabilité d'au moins un succès : $P(X \ge 1) = 1 - P(X = 0) = 1 - (1 - p)^n$</li>
+        <li>Paramètres : <strong>$E(X) = np$</strong>, &nbsp; <strong>$V(X) = np(1 - p)$</strong> &nbsp; et &nbsp; <strong>$\sigma(X) = \sqrt{np(1 - p)}$</strong>.</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function comb(n, k) {
+    if (k < 0 || k > n) return 0;
+    if (k === 0 || k === n) return 1;
+    let res = 1;
+    for (let i = 1; i <= k; i++) {
+      res = (res * (n - i + 1)) / i;
+    }
+    return res;
+  }
+
+  function probBinom(n, p, k) {
+    return comb(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k);
+  }
+
+  function dessinerBinomiale() {
+    const cv = document.getElementById("cvBinom");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    const n = parseInt(document.getElementById("sliderN").value, 10);
+    const p = parseFloat(document.getElementById("sliderP").value);
+
+    const esp = n * p;
+    const variance = n * p * (1 - p);
+    const sigma = Math.sqrt(variance);
+    const pAuMoins1 = 1 - Math.pow(1 - p, n);
+
+    document.getElementById("lblN").textContent = n.toString();
+    document.getElementById("lblP").textContent = p.toFixed(2);
+    document.getElementById("valEsp").textContent = esp.toFixed(2);
+    document.getElementById("valVar").textContent = variance.toFixed(2);
+    document.getElementById("valSigma").textContent = sigma.toFixed(2);
+    document.getElementById("valAuMoins1").textContent = pAuMoins1.toFixed(4);
+
+    const probs = [];
+    let maxP = 0;
+    for (let k = 0; k <= n; k++) {
+      const pk = probBinom(n, p, k);
+      probs.push(pk);
+      if (pk > maxP) maxP = pk;
+    }
+
+    const padL = 46, padR = 20, padT = 28, padB = 38;
+    const W = cv.width - padL - padR;
+    const H = cv.height - padT - padB;
+    const yCeiling = Math.min(1.0, Math.max(0.25, maxP * 1.18));
+
+    const toPxX = (k) => padL + ((k + 0.5) / (n + 1)) * W;
+    const toPxY = (val) => padT + H - (val / yCeiling) * H;
+
+    // Grille horizontale
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    for (let i = 1; i <= 4; i++) {
+      const yVal = (yCeiling * i) / 4;
+      ctx.beginPath(); ctx.moveTo(padL, toPxY(yVal)); ctx.lineTo(padL + W, toPxY(yVal)); ctx.stroke();
+      ctx.fillStyle = "#64748b"; ctx.font = "11px Segoe UI"; ctx.textAlign = "right";
+      ctx.fillText(yVal.toFixed(2), padL - 6, toPxY(yVal) + 4);
+    }
+
+    // Axes
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + H); ctx.lineTo(padL + W, padT + H);
+    ctx.stroke();
+
+    // Bâtons P(X = k)
+    const barW = Math.max(6, (W / (n + 1)) * 0.62);
+    for (let k = 0; k <= n; k++) {
+      const cx = toPxX(k);
+      const topY = toPxY(probs[k]);
+      const botY = toPxY(0);
+
+      ctx.fillStyle = "rgba(37, 99, 235, 0.72)";
+      ctx.strokeStyle = "#1e3a8a";
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(cx - barW / 2, topY, barW, botY - topY);
+      ctx.strokeRect(cx - barW / 2, topY, barW, botY - topY);
+
+      if (n <= 15 || k % 2 === 0) {
+        ctx.fillStyle = "#334155";
+        ctx.font = "11px Segoe UI";
+        ctx.textAlign = "center";
+        ctx.fillText(k.toString(), cx, padT + H + 15);
+      }
+    }
+
+    // Repère vertical de l'espérance E(X) = np
+    const xEsp = toPxX(esp);
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = "#dc2626";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(xEsp, padT); ctx.lineTo(xEsp, padT + H);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "#dc2626";
+    ctx.font = "bold 12px Segoe UI";
+    ctx.textAlign = "center";
+    ctx.fillText("E(X) = " + esp.toFixed(2), xEsp, padT - 8);
+  }
+
+  function fixerNP(nVal, pVal) {
+    document.getElementById("sliderN").value = nVal.toString();
+    document.getElementById("sliderP").value = pVal.toFixed(2);
+    dessinerBinomiale();
+  }
+
+  function toggleModeClasse() {
+    document.body.classList.toggle("mode-classe");
+    const btn = document.getElementById("btnModeClasse");
+    btn.classList.toggle("active");
+    btn.textContent = document.body.classList.contains("mode-classe")
+      ? "🖥️ Quitter Mode Vidéoprojecteur"
+      : "🖥️ Mode Vidéoprojecteur (Classe)";
+  }
+
+  function verifierQCM(btn, numQ, estCorrect, message) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("correct", "wrong"));
+    btn.classList.add(estCorrect ? "correct" : "wrong");
+
+    const fb = document.getElementById("fb" + numQ);
+    fb.style.display = "block";
+    fb.className = "feedback " + (estCorrect ? "ok" : "err");
+    fb.textContent = (estCorrect ? "✔ " : "✖ ") + message;
+  }
+
+  function toggleDemonstration() {
+    const bloc = document.getElementById("blocDemonstration");
+    const btn = document.getElementById("btnReveal");
+    const visible = (bloc.style.display === "block");
+    bloc.style.display = visible ? "none" : "block";
+    btn.textContent = visible
+      ? "👁️ Afficher la rédaction modèle"
+      : "🙈 Masquer la rédaction";
+    if (!visible && window.renderMathInElement) {
+      renderMathInElement(bloc, {delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}]});
+    }
+  }
+
+  dessinerBinomiale();
+</script>
+</body>
+</html>
+
+

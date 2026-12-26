@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activité Interactive — Limites et Asymptotes (3ᵉ Sec. & Bac)</title>
+  <link rel="stylesheet" href="katex/katex.min.css" />
+  <script defer src="katex/katex.min.js"></script>
+  <script defer src="katex/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <style>
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --amber: #d97706;
+      --green: #16a34a;
+      --red: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --scale-font: 1rem;
+    }
+    body.mode-classe { --scale-font: 1.22rem; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--scale-font);
+      line-height: 1.6;
+      padding-bottom: 50px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .meta-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .tag {
+      background: rgba(255,255,255,0.18);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    header h1 { font-size: 1.45rem; font-weight: 800; }
+    .toolbar-classe { display: flex; gap: 10px; align-items: center; }
+    .btn-tool {
+      background: #fff;
+      color: var(--navy);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+    .btn-tool.active { background: var(--amber); color: #fff; }
+
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    h2 { color: var(--navy-dark); font-size: 1.3rem; margin-bottom: 12px; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 880px) { .workspace { grid-template-columns: 1fr; } }
+
+    canvas {
+      width: 100%;
+      height: 390px;
+      background: #fff;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+    }
+    .panel-controls {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .slider-group { margin-bottom: 16px; }
+    .slider-group label { font-weight: 800; color: var(--navy); display: block; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .metric-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+    .metric-box div { margin-bottom: 5px; }
+
+    .conjecture-box {
+      background: #fefce8;
+      border-left: 5px solid var(--amber);
+      padding: 16px 20px;
+      border-radius: 8px;
+    }
+
+    .qcm-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+    .qcm-title { font-weight: 700; margin-bottom: 10px; color: var(--navy-dark); }
+    .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .opt-btn:hover { border-color: var(--blue); background: #eff6ff; }
+    .opt-btn.correct { border-color: var(--green); background: #dcfce7; font-weight: 700; }
+    .opt-btn.wrong { border-color: var(--red); background: #fee2e2; }
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback.ok { background: #dcfce7; color: #14532d; border-left: 4px solid var(--green); }
+    .feedback.err { background: #fef2f2; color: #7f1d1d; border-left: 4px solid var(--red); }
+
+    .btn-reveal {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.98rem;
+    }
+    #blocDemonstration { display: none; margin-top: 18px; border-top: 2px dashed var(--border); padding-top: 18px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="meta-tags">
+      <span class="tag">3ᵉ Année & Baccalauréat</span>
+      <span class="tag">Analyse • Limites & Asymptotes</span>
+      <span class="tag">Support de Classe Interactif</span>
+    </div>
+    <h1>Limites et asymptotes : Étude graphique et algébrique d'une fonction rationnelle</h1>
+  </div>
+  <div class="toolbar-classe">
+    <a href="banque.html" class="btn-tool">← Banque d'Activités</a>
+    <button class="btn-tool" id="btnModeClasse" onclick="toggleModeClasse()">🖥️ Mode Vidéoprojecteur (Classe)</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="card">
+    <span class="step-badge">Énoncé de l'activité</span>
+    <p>
+      Soit $f$ la fonction définie sur $\mathbb{R} \setminus \{1\}$ par $f(x) = \dfrac{2x + 1}{x - 1}$, et $\mathcal{C}_f$ sa courbe représentative dans un repère orthonormé $(O, \vec{i}, \vec{j})$.
+    </p>
+    <p style="margin-top: 8px; font-weight: 700; color: var(--navy);">
+      Objectif : Étudier le comportement de $f(x)$ lorsque $x$ se rapproche de $1$ (à droite et à gauche) et lorsque $x$ tend vers $+\infty$ ou $-\infty$, puis en déduire les asymptotes de $\mathcal{C}_f$.
+    </p>
+  </section>
+
+  <!-- TEMPS 1 : OBSERVATION GRAPHIQUE ET NUMÉRIQUE -->
+  <section class="card">
+    <span class="step-badge">Temps 1 • Observation graphique et numérique</span>
+    <h2>Déplacer le point mobile $M(x ; f(x))$ sur la courbe $\mathcal{C}_f$</h2>
+
+    <div class="workspace">
+      <div>
+        <canvas id="cvAsymp" width="540" height="390"></canvas>
+      </div>
+
+      <div class="panel-controls">
+        <div class="slider-group">
+          <label for="sliderX">Abscisse du point $M$ : $x =$ <span id="lblX" style="color: var(--blue);">3.00</span> &nbsp; ($x \neq 1$)</label>
+          <input type="range" id="sliderX" min="-6.0" max="8.0" step="0.05" value="3.00" oninput="dessinerScene()" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-tool" style="background: var(--amber); color: #fff;" onclick="testerValeur(1.15)">$x \to 1^+$ ($x = 1.15$)</button>
+          <button class="btn-tool" style="background: var(--red); color: #fff;" onclick="testerValeur(0.85)">$x \to 1^-$ ($x = 0.85$)</button>
+          <button class="btn-tool" style="background: var(--teal); color: #fff;" onclick="testerValeur(7.50)">$x \to +\infty$ ($x = 7.5$)</button>
+          <button class="btn-tool" style="background: var(--navy); color: #fff;" onclick="testerValeur(-5.50)">$x \to -\infty$ ($x = -5.5$)</button>
+        </div>
+
+        <div class="metric-box">
+          <div><strong>Point mobile :</strong> $M(x ; f(x)) = ($<span id="valX">3.00</span>$ ; $<span id="valY">3.50</span>$)$</div>
+          <div><strong>Écart vertical à l'asymptote $y = 2$ :</strong> $|f(x) - 2| =$ <span id="valEcart" style="font-weight: 700; color: var(--teal);">1.500</span></div>
+          <div style="color: var(--navy); font-weight: 700; margin-top: 6px;">
+            Asymptote verticale : $\Delta_1 : x = 1$ &nbsp;|&nbsp; Asymptote horizontale : $\Delta_2 : y = 2$
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEMPS 2 : CONJECTURE -->
+  <section class="card">
+    <span class="step-badge">Temps 2 • Observation en classe</span>
+    <div class="conjecture-box">
+      <strong>À observer avec la classe :</strong>
+      Que devient $f(x)$ lorsque $x$ s'approche de $1$ par valeurs supérieures ($x = 1.2 ; 1.1 ; 1.05$), puis par valeurs inférieures ($x = 0.8 ; 0.9 ; 0.95$) ?
+      Que devient l'écart $|f(x) - 2|$ lorsque $|x|$ devient très grand ?
+    </div>
+  </section>
+  <!-- TEMPS 3 : QUESTIONS DE VÉRIFICATION -->
+  <section class="card">
+    <span class="step-badge">Temps 3 • Questions de vérification</span>
+    <h2>Contrôler les calculs de limites et l'interprétation géométrique</h2>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 1 — Quelle écriture de $f(x)$ permet de lire immédiatement la limite à l'infini ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 1, true, 'Exact ! 2x + 1 = 2(x - 1) + 3, donc f(x) = 2 + 3/(x - 1). Comme 3/(x - 1) tend vers 0 à l’infini, f(x) tend vers 2.')">$f(x) = 2 + \dfrac{3}{x - 1}$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 1, false, 'Développez 2 + 1/(x - 1) : vous obtiendriez (2x - 1)/(x - 1) et non (2x + 1)/(x - 1).')">$f(x) = 2 + \dfrac{1}{x - 1}$</button>
+      </div>
+      <div class="feedback" id="fb1"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 2 — Que valent les limites à droite et à gauche en $x = 1$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 2, true, 'Parfait ! Pour x > 1, x - 1 > 0 et 2x + 1 → 3 > 0 donc lim f(x) = +∞. Pour x < 1, x - 1 < 0 donc lim f(x) = -∞.')">$\lim_{x \to 1^+} f(x) = +\infty$ et $\lim_{x \to 1^-} f(x) = -\infty$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 2, false, 'Attention au signe du dénominateur (x - 1) : il est positif à droite de 1 et négatif à gauche de 1 !')">$\lim_{x \to 1^+} f(x) = +\infty$ et $\lim_{x \to 1^-} f(x) = +\infty$</button>
+      </div>
+      <div class="feedback" id="fb2"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 3 — Quelle est la position de la courbe $\mathcal{C}_f$ par rapport à son asymptote horizontale $\Delta_2 : y = 2$ sur $]1 ; +\infty[$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 3, true, 'Exact ! Sur ]1 ; +∞[, f(x) - 2 = 3/(x - 1) > 0, donc la courbe Cf est strictement au-dessus de son asymptote y = 2.')">$\mathcal{C}_f$ est au-dessus de $\Delta_2$ car $f(x) - 2 = \dfrac{3}{x - 1} > 0$.</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 3, false, 'Sur ]1 ; +∞[, x - 1 > 0 et 3 > 0, donc la différence f(x) - 2 = 3/(x - 1) est strictement positive.')">$\mathcal{C}_f$ est en dessous de $\Delta_2$.</button>
+      </div>
+      <div class="feedback" id="fb3"></div>
+    </div>
+  </section>
+
+  <!-- TEMPS 4 : MÉTHODE ALGÉBRIQUE -->
+  <section class="card">
+    <span class="step-badge">Temps 4 • Méthode algébrique (Rédaction type)</span>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <h2 style="margin: 0;">Rédaction complète des limites et asymptotes</h2>
+      <button class="btn-reveal" id="btnReveal" onclick="toggleDemonstration()">👁️ Afficher la rédaction complète</button>
+    </div>
+
+    <div id="blocDemonstration">
+      <p><strong>1. Décomposition algébrique :</strong> Pour tout $x \in \mathbb{R} \setminus \{1\}$,</p>
+      <p>$$f(x) = \dfrac{2x + 1}{x - 1} = \dfrac{2(x - 1) + 3}{x - 1} = 2 + \dfrac{3}{x - 1}$$</p>
+
+      <p style="margin-top: 8px;"><strong>2. Limites en $1$ et asymptote verticale :</strong> On a $\lim_{x \to 1} (2x + 1) = 3 > 0$ et $\lim_{x \to 1} (x - 1) = 0$. En étudiant le signe de $x - 1$ :</p>
+      <p>$$\lim_{x \to 1^+} f(x) = +\infty \qquad \text{et} \qquad \lim_{x \to 1^-} f(x) = -\infty$$</p>
+      <p>On en déduit que la droite $\Delta_1$ d'équation <strong>$x = 1$</strong> est une <strong>asymptote verticale</strong> à $\mathcal{C}_f$.</p>
+
+      <p style="margin-top: 8px;"><strong>3. Limites en $\pm\infty$ et asymptote horizontale :</strong> Comme $\lim_{x \to +\infty} \dfrac{3}{x - 1} = 0$ et $\lim_{x \to -\infty} \dfrac{3}{x - 1} = 0$, il vient :</p>
+      <p>$$\lim_{x \to +\infty} f(x) = 2 \qquad \text{et} \qquad \lim_{x \to -\infty} f(x) = 2$$</p>
+      <p style="background: #f0fdfa; border-left: 4px solid var(--teal); padding: 12px 16px; border-radius: 6px; margin-top: 10px;">
+        <strong>Conclusion :</strong> La droite $\Delta_2$ d'équation <strong>$y = 2$</strong> est une <strong>asymptote horizontale</strong> à $\mathcal{C}_f$ au voisinage de $+\infty$ et de $-\infty$. De plus, $f(x) - 2 = \dfrac{3}{x - 1}$, donc $\mathcal{C}_f$ est au-dessus de $\Delta_2$ sur $]1 ; +\infty[$ et en dessous sur $]-\infty ; 1[$.
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function f(x) {
+    return (2 * x + 1) / (x - 1);
+  }
+
+  function dessinerScene() {
+    const cv = document.getElementById("cvAsymp");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    let xVal = parseFloat(document.getElementById("sliderX").value);
+    if (Math.abs(xVal - 1.0) < 0.08) {
+      xVal = xVal >= 1.0 ? 1.10 : 0.90;
+      document.getElementById("sliderX").value = xVal.toFixed(2);
+    }
+
+    const yVal = f(xVal);
+    document.getElementById("lblX").textContent = xVal.toFixed(2);
+    document.getElementById("valX").textContent = xVal.toFixed(2);
+    document.getElementById("valY").textContent = yVal.toFixed(2);
+    document.getElementById("valEcart").textContent = Math.abs(yVal - 2).toFixed(3);
+
+    const xMin = -6.5, xMax = 8.5, yMin = -8.0, yMax = 12.0;
+    const pad = 34;
+    const W = cv.width - 2 * pad;
+    const H = cv.height - 2 * pad;
+
+    const toPxX = (x) => pad + ((x - xMin) / (xMax - xMin)) * W;
+    const toPxY = (y) => pad + H - ((y - yMin) / (yMax - yMin)) * H;
+
+    // Grille
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    for (let gx = -6; gx <= 8; gx += 1) {
+      const px = toPxX(gx);
+      ctx.beginPath(); ctx.moveTo(px, pad); ctx.lineTo(px, pad + H); ctx.stroke();
+    }
+    for (let gy = -8; gy <= 12; gy += 2) {
+      const py = toPxY(gy);
+      ctx.beginPath(); ctx.moveTo(pad, py); ctx.lineTo(pad + W, py); ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(toPxX(0), pad); ctx.lineTo(toPxX(0), pad + H);
+    ctx.moveTo(pad, toPxY(0)); ctx.lineTo(pad + W, toPxY(0));
+    ctx.stroke();
+
+    // Asymptotes x = 1 et y = 2 en pointillés rouges/verts
+    ctx.save();
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = "#dc2626";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(toPxX(1), pad); ctx.lineTo(toPxX(1), pad + H); ctx.stroke();
+
+    ctx.strokeStyle = "#0f766e";
+    ctx.beginPath(); ctx.moveTo(pad, toPxY(2)); ctx.lineTo(pad + W, toPxY(2)); ctx.stroke();
+    ctx.restore();
+
+    // Branche gauche x < 1
+    ctx.strokeStyle = "#2563eb";
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    let started = false;
+    for (let x = xMin; x <= 0.84; x += 0.03) {
+      const y = f(x);
+      if (y >= yMin && y <= yMax) {
+        if (!started) { ctx.moveTo(toPxX(x), toPxY(y)); started = true; }
+        else ctx.lineTo(toPxX(x), toPxY(y));
+      }
+    }
+    ctx.stroke();
+
+    // Branche droite x > 1
+    ctx.beginPath();
+    started = false;
+    for (let x = 1.16; x <= xMax; x += 0.03) {
+      const y = f(x);
+      if (y >= yMin && y <= yMax) {
+        if (!started) { ctx.moveTo(toPxX(x), toPxY(y)); started = true; }
+        else ctx.lineTo(toPxX(x), toPxY(y));
+      }
+    }
+    ctx.stroke();
+
+    // Point mobile M(x, f(x)) si dans la fenêtre visible
+    if (yVal >= yMin && yVal <= yMax) {
+      const mx = toPxX(xVal);
+      const my = toPxY(yVal);
+
+      // Segment vertical d'écart à l'asymptote y = 2
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(mx, toPxY(2)); ctx.lineTo(mx, my); ctx.stroke();
+
+      ctx.fillStyle = "#d97706";
+      ctx.beginPath(); ctx.arc(mx, my, 6.5, 0, 2 * Math.PI); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 13px Segoe UI";
+      ctx.fillText("M", mx + 10, my - 8);
+    }
+
+    // Légendes
+    ctx.font = "bold 12px Segoe UI";
+    ctx.fillStyle = "#dc2626"; ctx.fillText("x = 1", toPxX(1) + 6, pad + 16);
+    ctx.fillStyle = "#0f766e"; ctx.fillText("y = 2", pad + 8, toPxY(2) - 8);
+  }
+
+  function testerValeur(v) {
+    document.getElementById("sliderX").value = v.toString();
+    dessinerScene();
+  }
+
+  function toggleModeClasse() {
+    document.body.classList.toggle("mode-classe");
+    const btn = document.getElementById("btnModeClasse");
+    btn.classList.toggle("active");
+    btn.textContent = document.body.classList.contains("mode-classe")
+      ? "🖥️ Quitter Mode Vidéoprojecteur"
+      : "🖥️ Mode Vidéoprojecteur (Classe)";
+  }
+
+  function verifierQCM(btn, numQ, estCorrect, message) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("correct", "wrong"));
+    btn.classList.add(estCorrect ? "correct" : "wrong");
+
+    const fb = document.getElementById("fb" + numQ);
+    fb.style.display = "block";
+    fb.className = "feedback " + (estCorrect ? "ok" : "err");
+    fb.textContent = (estCorrect ? "✔ " : "✖ ") + message;
+  }
+
+  function toggleDemonstration() {
+    const bloc = document.getElementById("blocDemonstration");
+    const btn = document.getElementById("btnReveal");
+    const visible = (bloc.style.display === "block");
+    bloc.style.display = visible ? "none" : "block";
+    btn.textContent = visible
+      ? "👁️ Afficher la rédaction complète"
+      : "🙈 Masquer la rédaction";
+    if (!visible && window.renderMathInElement) {
+      renderMathInElement(bloc, {delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}]});
+    }
+  }
+
+  dessinerScene();
+</script>
+</body>
+</html>

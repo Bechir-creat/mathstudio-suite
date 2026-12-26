@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activité Interactive — Suites récurrentes et convergence (3ᵉ Sec. & Bac)</title>
+  <link rel="stylesheet" href="katex/katex.min.css" />
+  <script defer src="katex/katex.min.js"></script>
+  <script defer src="katex/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <style>
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --amber: #d97706;
+      --green: #16a34a;
+      --red: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --scale-font: 1rem;
+    }
+    body.mode-classe { --scale-font: 1.22rem; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--scale-font);
+      line-height: 1.6;
+      padding-bottom: 50px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .meta-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .tag {
+      background: rgba(255,255,255,0.18);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    header h1 { font-size: 1.45rem; font-weight: 800; }
+    .toolbar-classe { display: flex; gap: 10px; align-items: center; }
+    .btn-tool {
+      background: #fff;
+      color: var(--navy);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+    .btn-tool.active { background: var(--amber); color: #fff; }
+
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    h2 { color: var(--navy-dark); font-size: 1.3rem; margin-bottom: 12px; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 880px) { .workspace { grid-template-columns: 1fr; } }
+
+    canvas {
+      width: 100%;
+      height: 400px;
+      background: #fff;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+    }
+    .panel-controls {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .slider-group { margin-bottom: 14px; }
+    .slider-group label { font-weight: 800; color: var(--navy); display: block; margin-bottom: 4px; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+
+    .terms-list {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.93rem;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .conjecture-box {
+      background: #fefce8;
+      border-left: 5px solid var(--amber);
+      padding: 16px 20px;
+      border-radius: 8px;
+    }
+
+    .qcm-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+    .qcm-title { font-weight: 700; margin-bottom: 10px; color: var(--navy-dark); }
+    .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .opt-btn:hover { border-color: var(--blue); background: #eff6ff; }
+    .opt-btn.correct { border-color: var(--green); background: #dcfce7; font-weight: 700; }
+    .opt-btn.wrong { border-color: var(--red); background: #fee2e2; }
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback.ok { background: #dcfce7; color: #14532d; border-left: 4px solid var(--green); }
+    .feedback.err { background: #fef2f2; color: #7f1d1d; border-left: 4px solid var(--red); }
+
+    .btn-reveal {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.98rem;
+    }
+    #blocDemonstration { display: none; margin-top: 18px; border-top: 2px dashed var(--border); padding-top: 18px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="meta-tags">
+      <span class="tag">3ᵉ Année & Baccalauréat</span>
+      <span class="tag">Analyse • Suites numériques (AnalyseStudio)</span>
+      <span class="tag">Support de Classe Interactif</span>
+    </div>
+    <h1>Suites récurrentes $u_{n+1} = f(u_n)$ : Construction graphique et limite</h1>
+  </div>
+  <div class="toolbar-classe">
+    <a href="banque.html" class="btn-tool">← Banque d'Activités</a>
+    <button class="btn-tool" id="btnModeClasse" onclick="toggleModeClasse()">🖥️ Mode Vidéoprojecteur (Classe)</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="card">
+    <span class="step-badge">Énoncé de l'activité</span>
+    <p>
+      Soit $(u_n)$ la suite définie par son premier terme $u_0 \in [0 ; 6]$ et, pour tout $n \in \mathbb{N}$, par la relation $u_{n+1} = \dfrac{1}{2}u_n + 2$.
+      On note $f$ la fonction affine définie sur $\mathbb{R}$ par $f(x) = \dfrac{1}{2}x + 2$, et $\Delta$ la droite d'équation $y = x$.
+    </p>
+    <p style="margin-top: 8px; font-weight: 700; color: var(--navy);">
+      Objectif : Construire géométriquement les premiers termes sur l'axe des abscisses à l'aide de $\mathcal{C}_f$ et $\Delta$, conjecturer le sens de variation et la limite de $(u_n)$, puis le démontrer par le calcul.
+    </p>
+  </section>
+
+  <!-- TEMPS 1 : CONSTRUCTION EN ESCALIER -->
+  <section class="card">
+    <span class="step-badge">Temps 1 • Observation graphique (Construction en « escalier »)</span>
+    <h2>Faire varier $u_0$ et construire pas à pas les termes $u_1, u_2, \dots, u_n$</h2>
+
+    <div class="workspace">
+      <div>
+        <canvas id="cvSuite" width="540" height="400"></canvas>
+      </div>
+
+      <div class="panel-controls">
+        <div class="slider-group">
+          <label for="sliderU0">Premier terme : $u_0 =$ <span id="lblU0" style="color: var(--blue);">0.50</span></label>
+          <input type="range" id="sliderU0" min="0.0" max="6.0" step="0.25" value="0.50" oninput="dessinerSuite()" />
+        </div>
+
+        <div class="slider-group">
+          <label for="sliderEtapes">Nombre de termes affichés : $n =$ <span id="lblN" style="color: var(--teal);">5</span></label>
+          <input type="range" id="sliderEtapes" min="1" max="10" step="1" value="5" oninput="dessinerSuite()" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-tool" style="background: var(--navy); color: #fff;" onclick="testerU0(0.5)">$u_0 = 0,5$ (croissante)</button>
+          <button class="btn-tool" style="background: var(--amber); color: #fff;" onclick="testerU0(5.5)">$u_0 = 5,5$ (décroissante)</button>
+          <button class="btn-tool" style="background: var(--teal); color: #fff;" onclick="testerU0(4.0)">$u_0 = 4$ (stationnaire)</button>
+        </div>
+
+        <div class="terms-list" id="listeTermes"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEMPS 2 : CONJECTURE -->
+  <section class="card">
+    <span class="step-badge">Temps 2 • Observation en classe</span>
+    <div class="conjecture-box">
+      <strong>À observer avec la classe :</strong>
+      Comparez le comportement de la suite lorsque $u_0 < 4$ puis lorsque $u_0 > 4$.
+      Dans les deux cas, vers quelle valeur $\ell$ semblent se rapprocher les termes $u_n$ lorsque $n$ grandit ? Que représente graphiquement le point de coordonnées $(\ell ; \ell)$ ?
+    </div>
+  </section>
+  <!-- TEMPS 3 : QUESTIONS DE VÉRIFICATION -->
+  <section class="card">
+    <span class="step-badge">Temps 3 • Questions de vérification</span>
+    <h2>Contrôler les étapes de l'étude de la suite $(u_n)$</h2>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 1 — À quoi sert la droite $\Delta$ d'équation $y = x$ dans la construction graphique des termes ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 1, true, 'Exact ! Après avoir lu u_{n+1} = f(u_n) sur l’axe des ordonnées, la droite y = x permet de rabattre cette valeur sur l’axe des abscisses pour poursuivre.')">À rabattre chaque terme $u_{n+1}$ de l'axe des ordonnées vers l'axe des abscisses.</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 1, false, 'Attention : la courbe de f est la droite d’équation y = (1/2)x + 2 ; la droite y = x sert uniquement à reporter les ordonnées en abscisses.')">Elle représente la fonction $f$.</button>
+      </div>
+      <div class="feedback" id="fb1"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 2 — Quelle est la nature de la suite auxiliaire $(v_n)$ définie par $v_n = u_n - 4$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 2, true, 'Parfait ! v_{n+1} = u_{n+1} - 4 = (1/2)u_n + 2 - 4 = (1/2)(u_n - 4) = (1/2)v_n : c’est une suite géométrique de raison q = 1/2.')">Géométrique de raison $q = \dfrac{1}{2}$.</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 2, false, 'Calculez v_{n+1} = u_{n+1} - 4 = (1/2)u_n - 2 = (1/2)(u_n - 4) = (1/2)v_n : le rapport v_{n+1} / v_n est constant.')">Arithmétique de raison $r = -\dfrac{1}{2}$.</button>
+      </div>
+      <div class="feedback" id="fb2"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 3 — Quelle est la limite $\ell$ de la suite $(u_n)$ lorsque $n \to +\infty$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 3, false, 'Comme -1 < 1/2 < 1, la suite géométrique (1/2)^n tend vers 0, donc u_n = 4 + v_0 (1/2)^n tend vers 4.')">$\lim_{n \to +\infty} u_n = +\infty$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 3, true, 'Bravo ! Comme |1/2| < 1, lim (1/2)^n = 0, donc lim u_n = 4 (solution de l’équation f(x) = x).')">$\lim_{n \to +\infty} u_n = 4$</button>
+      </div>
+      <div class="feedback" id="fb3"></div>
+    </div>
+  </section>
+
+  <!-- TEMPS 4 : MÉTHODE ALGÉBRIQUE -->
+  <section class="card">
+    <span class="step-badge">Temps 4 • Méthode algébrique (Rédaction type)</span>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <h2 style="margin: 0;">Démonstration par suite auxiliaire géométrique (pour $u_0 = 0,5$)</h2>
+      <button class="btn-reveal" id="btnReveal" onclick="toggleDemonstration()">👁️ Afficher la démonstration complète</button>
+    </div>
+
+    <div id="blocDemonstration">
+      <p><strong>1. Étude de la suite auxiliaire $(v_n)$ :</strong> On pose $v_n = u_n - 4$ pour tout $n \in \mathbb{N}$. Alors :</p>
+      <p>$$v_{n+1} = u_{n+1} - 4 = \left(\dfrac{1}{2}u_n + 2\right) - 4 = \dfrac{1}{2}u_n - 2 = \dfrac{1}{2}(u_n - 4) = \dfrac{1}{2}v_n$$</p>
+      <p>Ainsi, $(v_n)$ est une <strong>suite géométrique</strong> de raison $q = \dfrac{1}{2}$ et de premier terme $v_0 = u_0 - 4 = -3,5$.</p>
+
+      <p style="margin-top: 8px;"><strong>2. Expression explicite de $u_n$ et limite :</strong> Pour tout $n \in \mathbb{N}$, $v_n = -3,5 \times \left(\dfrac{1}{2}\right)^n$, d'où :</p>
+      <p>$$u_n = 4 - 3,5 \times \left(\dfrac{1}{2}\right)^n$$</p>
+      <p style="background: #f0fdfa; border-left: 4px solid var(--teal); padding: 12px 16px; border-radius: 6px; margin-top: 10px;">
+        <strong>Conclusion :</strong> Comme $-1 < \dfrac{1}{2} < 1$, on a $\lim_{n \to +\infty} \left(\dfrac{1}{2}\right)^n = 0$, donc <strong>$\lim_{n \to +\infty} u_n = 4$</strong>. De plus, $u_{n+1} - u_n = 3,5 \times \left(\dfrac{1}{2}\right)^{n+1} > 0$, ce qui prouve que $(u_n)$ est strictement croissante.
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function f(x) {
+    return 0.5 * x + 2.0;
+  }
+
+  function dessinerSuite() {
+    const cv = document.getElementById("cvSuite");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    const u0 = parseFloat(document.getElementById("sliderU0").value);
+    const nbEtapes = parseInt(document.getElementById("sliderEtapes").value, 10);
+
+    document.getElementById("lblU0").textContent = u0.toFixed(2);
+    document.getElementById("lblN").textContent = nbEtapes.toString();
+
+    const maxVal = 6.5;
+    const pad = 38;
+    const W = cv.width - 2 * pad;
+    const H = cv.height - 2 * pad;
+
+    const toPxX = (x) => pad + (x / maxVal) * W;
+    const toPxY = (y) => pad + H - (y / maxVal) * H;
+
+    // Grille
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    for (let g = 1; g <= 6; g++) {
+      ctx.beginPath(); ctx.moveTo(toPxX(g), pad); ctx.lineTo(toPxX(g), pad + H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad, toPxY(g)); ctx.lineTo(pad + W, toPxY(g)); ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(pad, pad); ctx.lineTo(pad, pad + H); ctx.lineTo(pad + W, pad + H);
+    ctx.stroke();
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "11px Segoe UI";
+    ctx.textAlign = "center";
+    for (let g = 0; g <= 6; g++) {
+      ctx.fillText(g.toString(), toPxX(g), pad + H + 15);
+      if (g > 0) ctx.fillText(g.toString(), pad - 14, toPxY(g) + 4);
+    }
+
+    // Droite Δ : y = x (verte)
+    ctx.strokeStyle = "#0f766e";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(toPxX(0), toPxY(0));
+    ctx.lineTo(toPxX(maxVal), toPxY(maxVal));
+    ctx.stroke();
+
+    // Droite Cf : y = 0.5x + 2 (bleue)
+    ctx.strokeStyle = "#2563eb";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(toPxX(0), toPxY(f(0)));
+    ctx.lineTo(toPxX(maxVal), toPxY(f(maxVal)));
+    ctx.stroke();
+
+    // Construction de l'escalier et calcul des termes
+    let u = u0;
+    let htmlTermes = "<strong>Valeurs calculées :</strong><br />$u_0 = " + u.toFixed(4) + "$";
+
+    ctx.strokeStyle = "#d97706";
+    ctx.lineWidth = 1.8;
+
+    for (let k = 0; k < nbEtapes; k++) {
+      const uNext = f(u);
+      // Segment vertical de (u, u) [ou (u, 0) à k=0] vers (u, uNext)
+      const yDepart = (k === 0) ? 0 : u;
+      ctx.beginPath();
+      ctx.moveTo(toPxX(u), toPxY(yDepart));
+      ctx.lineTo(toPxX(u), toPxY(uNext));
+      // Segment horizontal vers (uNext, uNext) sur y = x
+      ctx.lineTo(toPxX(uNext), toPxY(uNext));
+      ctx.stroke();
+
+      // Projection pointillée sur l'axe des abscisses
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = "#94a3b8";
+      ctx.beginPath();
+      ctx.moveTo(toPxX(uNext), toPxY(uNext));
+      ctx.lineTo(toPxX(uNext), toPxY(0));
+      ctx.stroke();
+      ctx.restore();
+
+      // Point sur l'axe Ox
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.arc(toPxX(uNext), toPxY(0), 3.8, 0, 2 * Math.PI);
+      ctx.fill();
+
+      u = uNext;
+      htmlTermes += "<br />$u_{" + (k + 1) + "} = " + u.toFixed(4) + "$";
+    }
+
+    // Point u0 sur Ox
+    ctx.fillStyle = "#1e3a8a";
+    ctx.beginPath();
+    ctx.arc(toPxX(u0), toPxY(0), 5, 0, 2 * Math.PI);
+    ctx.fill();
+
+    // Légendes
+    ctx.font = "bold 12px Segoe UI";
+    ctx.fillStyle = "#2563eb"; ctx.fillText("Cf : y = 0,5x + 2", pad + 65, pad + 16);
+    ctx.fillStyle = "#0f766e"; ctx.fillText("Δ : y = x", pad + 175, pad + 16);
+
+    const box = document.getElementById("listeTermes");
+    box.innerHTML = htmlTermes;
+    if (window.renderMathInElement) {
+      renderMathInElement(box, {delimiters: [{left: "$", right: "$", display: false}]});
+    }
+  }
+
+  function testerU0(val) {
+    document.getElementById("sliderU0").value = val.toFixed(2);
+    dessinerSuite();
+  }
+
+  function toggleModeClasse() {
+    document.body.classList.toggle("mode-classe");
+    const btn = document.getElementById("btnModeClasse");
+    btn.classList.toggle("active");
+    btn.textContent = document.body.classList.contains("mode-classe")
+      ? "🖥️ Quitter Mode Vidéoprojecteur"
+      : "🖥️ Mode Vidéoprojecteur (Classe)";
+  }
+
+  function verifierQCM(btn, numQ, estCorrect, message) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("correct", "wrong"));
+    btn.classList.add(estCorrect ? "correct" : "wrong");
+
+    const fb = document.getElementById("fb" + numQ);
+    fb.style.display = "block";
+    fb.className = "feedback " + (estCorrect ? "ok" : "err");
+    fb.textContent = (estCorrect ? "✔ " : "✖ ") + message;
+  }
+
+  function toggleDemonstration() {
+    const bloc = document.getElementById("blocDemonstration");
+    const btn = document.getElementById("btnReveal");
+    const visible = (bloc.style.display === "block");
+    bloc.style.display = visible ? "none" : "block";
+    btn.textContent = visible
+      ? "👁️ Afficher la démonstration complète"
+      : "🙈 Masquer la démonstration";
+    if (!visible && window.renderMathInElement) {
+      renderMathInElement(bloc, {delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}]});
+    }
+  }
+
+  window.addEventListener("load", dessinerSuite);
+  dessinerSuite();
+</script>
+</body>
+</html>

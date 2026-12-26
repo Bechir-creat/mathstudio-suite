@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activité Interactive — Exponentielle et Logarithme népérien (Baccalauréat)</title>
+  <link rel="stylesheet" href="katex/katex.min.css" />
+  <script defer src="katex/katex.min.js"></script>
+  <script defer src="katex/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <style>
+    :root {
+      --navy: #1e3a8a;
+      --navy-dark: #172554;
+      --blue: #2563eb;
+      --teal: #0f766e;
+      --amber: #d97706;
+      --green: #16a34a;
+      --red: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --scale-font: 1rem;
+    }
+    body.mode-classe { --scale-font: 1.22rem; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: var(--scale-font);
+      line-height: 1.6;
+      padding-bottom: 50px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .meta-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .tag {
+      background: rgba(255,255,255,0.18);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    header h1 { font-size: 1.45rem; font-weight: 800; }
+    .toolbar-classe { display: flex; gap: 10px; align-items: center; }
+    .btn-tool {
+      background: #fff;
+      color: var(--navy);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+    .btn-tool.active { background: var(--amber); color: #fff; }
+
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    h2 { color: var(--navy-dark); font-size: 1.3rem; margin-bottom: 12px; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 880px) { .workspace { grid-template-columns: 1fr; } }
+
+    canvas {
+      width: 100%;
+      height: 410px;
+      background: #fff;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+    }
+    .panel-controls {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .slider-group { margin-bottom: 14px; }
+    .slider-group label { font-weight: 800; color: var(--navy); display: block; margin-bottom: 4px; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+
+    .metric-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+    .metric-box div { margin-bottom: 5px; }
+
+    .conjecture-box {
+      background: #fefce8;
+      border-left: 5px solid var(--amber);
+      padding: 16px 20px;
+      border-radius: 8px;
+    }
+
+    .qcm-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+    .qcm-title { font-weight: 700; margin-bottom: 10px; color: var(--navy-dark); }
+    .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .opt-btn {
+      text-align: left;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .opt-btn:hover { border-color: var(--blue); background: #eff6ff; }
+    .opt-btn.correct { border-color: var(--green); background: #dcfce7; font-weight: 700; }
+    .opt-btn.wrong { border-color: var(--red); background: #fee2e2; }
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback.ok { background: #dcfce7; color: #14532d; border-left: 4px solid var(--green); }
+    .feedback.err { background: #fef2f2; color: #7f1d1d; border-left: 4px solid var(--red); }
+
+    .btn-reveal {
+      background: var(--teal);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.98rem;
+    }
+    #blocDemonstration { display: none; margin-top: 18px; border-top: 2px dashed var(--border); padding-top: 18px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="meta-tags">
+      <span class="tag">4ᵉ Année / Baccalauréat</span>
+      <span class="tag">Analyse • Fonctions $\exp$ et $\ln$ (AnalyseStudio)</span>
+      <span class="tag">Support de Classe Interactif</span>
+    </div>
+    <h1>Fonctions $\exp$ et $\ln$ : Courbes réciproques et tangentes symétriques</h1>
+  </div>
+  <div class="toolbar-classe">
+    <a href="banque.html" class="btn-tool">← Banque d'Activités</a>
+    <button class="btn-tool" id="btnModeClasse" onclick="toggleModeClasse()">🖥️ Mode Vidéoprojecteur (Classe)</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="card">
+    <span class="step-badge">Énoncé de l'activité</span>
+    <p>
+      Dans un repère orthonormé $(O, \vec{i}, \vec{j})$, on trace la courbe $\mathcal{C}_{\exp}$ de la fonction exponentielle $x \mapsto e^x$ sur $\mathbb{R}$, la courbe $\mathcal{C}_{\ln}$ de la fonction logarithme népérien $x \mapsto \ln(x)$ sur $]0 ; +\infty[$, ainsi que la droite $\Delta$ d'équation $y = x$.
+    </p>
+    <p style="margin-top: 8px; font-weight: 700; color: var(--navy);">
+      Objectif : Observer la symétrie orthogonale reliant un point $M(a ; e^a) \in \mathcal{C}_{\exp}$ à son image $M'(e^a ; a) \in \mathcal{C}_{\ln}$, ainsi que la relation entre les pentes de leurs tangentes.
+    </p>
+  </section>
+
+  <!-- TEMPS 1 : OBSERVATION GRAPHIQUE -->
+  <section class="card">
+    <span class="step-badge">Temps 1 • Observation graphique (Symétrie par rapport à $y = x$)</span>
+    <h2>Déplacer le point $M(a ; e^a)$ et observer son symétrique $M'(e^a ; a)$</h2>
+
+    <div class="workspace">
+      <div>
+        <canvas id="cvExpLn" width="540" height="410"></canvas>
+      </div>
+
+      <div class="panel-controls">
+        <div class="slider-group">
+          <label for="sliderA">Abscisse $a$ sur $\mathcal{C}_{\exp}$ : $a =$ <span id="lblA" style="color: var(--blue);">0.70</span></label>
+          <input type="range" id="sliderA" min="-1.80" max="1.60" step="0.05" value="0.70" oninput="dessinerExpLn()" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-tool" style="background: var(--navy); color: #fff;" onclick="fixerA(0.0)">$a = 0$ ($e^0 = 1$)</button>
+          <button class="btn-tool" style="background: var(--teal); color: #fff;" onclick="fixerA(1.0)">$a = 1$ ($e^1 \approx 2,72$)</button>
+          <button class="btn-tool" style="background: var(--amber); color: #fff;" onclick="fixerA(-1.0)">$a = -1$ ($e^{-1} \approx 0,37$)</button>
+        </div>
+
+        <div class="metric-box">
+          <div><strong>Point sur $\mathcal{C}_{\exp}$ :</strong> $M(a ; e^a) = ($<span id="valMX">0.70</span>$ ; $<span id="valMY">2.01</span>$)$</div>
+          <div><strong>Symétrique sur $\mathcal{C}_{\ln}$ :</strong> $M'(e^a ; a) = ($<span id="valM2X">2.01</span>$ ; $<span id="valM2Y">0.70</span>$)$</div>
+          <div style="margin-top: 6px; padding-top: 6px; border-top: 1px solid #93c5fd;">
+            Pente tangente en $M$ : $m_1 = e^a =$ <span id="valPente1" style="font-weight: 700; color: var(--blue);">2.01</span><br />
+            Pente tangente en $M'$ : $m_2 = \dfrac{1}{e^a} =$ <span id="valPente2" style="font-weight: 700; color: var(--teal);">0.50</span><br />
+            <span style="color: var(--navy); font-weight: 800;">Produit des pentes : $m_1 \times m_2 = 1$</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEMPS 2 : CONJECTURE -->
+  <section class="card">
+    <span class="step-badge">Temps 2 • Observation en classe</span>
+    <div class="conjecture-box">
+      <strong>À observer avec la classe :</strong>
+      Quelle est la position de la droite $\Delta : y = x$ par rapport au segment $[MM']$ ?
+      Les courbes $\mathcal{C}_{\exp}$ et $\mathcal{C}_{\ln}$ coupent-elles la droite $\Delta$ ? Que peut-on en déduire sur le signe de $e^x - x$ pour tout $x \in \mathbb{R}$ ?
+    </div>
+  </section>
+
+  <!-- TEMPS 3 : QUESTIONS DE VÉRIFICATION -->
+  <section class="card">
+    <span class="step-badge">Temps 3 • Questions de vérification</span>
+    <h2>Contrôler les propriétés algébriques et graphiques de $\exp$ et $\ln$</h2>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 1 — Pourquoi le point $M'(e^a ; a)$ est-il le symétrique de $M(a ; e^a)$ par rapport à la droite $\Delta : y = x$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 1, true, 'Exact ! Le milieu I((a + e^a)/2 ; (e^a + a)/2) appartient à Δ (y = x) et le vecteur MM\'(e^a - a ; a - e^a) est orthogonal au vecteur directeur u(1 ; 1) de Δ.')">Car le milieu de $[MM']$ appartient à $\Delta$ et $\overrightarrow{MM'} \perp \vec{u}(1 ; 1)$.</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 1, false, 'La symétrie par rapport à l’axe des abscisses transformerait (x ; y) en (x ; -y) ; ici les coordonnées sont échangées : (x ; y) ↦ (y ; x).')">Car ils ont la même abscisse et des ordonnées opposées.</button>
+      </div>
+      <div class="feedback" id="fb1"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 2 — Quelle est l'équation de la tangente à $\mathcal{C}_{\ln}$ au point d'abscisse $x = 1$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 2, true, 'Parfait ! Comme ln\'(1) = 1/1 = 1 et ln(1) = 0, on obtient y = 1(x - 1) + 0 = x - 1.')">$y = x - 1$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 2, false, 'y = x + 1 est la tangente à la courbe exponentielle au point d’abscisse 0 (symétrique de (1 ; 0)).')">$y = x + 1$</button>
+      </div>
+      <div class="feedback" id="fb2"></div>
+    </div>
+
+    <div class="qcm-item">
+      <div class="qcm-title">Question 3 — Que vaut la limite de croissance comparée $\lim_{x \to +\infty} \dfrac{\ln(x)}{x}$ ?</div>
+      <div class="options">
+        <button class="opt-btn" onclick="verifierQCM(this, 3, true, 'Bravo ! Au voisinage de +∞, x croît beaucoup plus vite que ln(x), donc lim ln(x)/x = 0 (et la courbe Cln présente une branche parabolique de direction (Ox)).')">$\lim_{x \to +\infty} \dfrac{\ln(x)}{x} = 0$</button>
+        <button class="opt-btn" onclick="verifierQCM(this, 3, false, 'Attention à la forme indéterminée ∞ / ∞ : par croissance comparée, la puissance l’emporte sur le logarithme, donc la limite vaut 0.')">$\lim_{x \to +\infty} \dfrac{\ln(x)}{x} = +\infty$</button>
+      </div>
+      <div class="feedback" id="fb3"></div>
+    </div>
+  </section>
+
+  <!-- TEMPS 4 : MÉTHODE ALGÉBRIQUE -->
+  <section class="card">
+    <span class="step-badge">Temps 4 • Méthode algébrique (Synthèse Baccalauréat)</span>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <h2 style="margin: 0;">Rédaction type : Symétrie des courbes et inégalités de convexité</h2>
+      <button class="btn-reveal" id="btnReveal" onclick="toggleDemonstration()">👁️ Afficher la synthèse complète</button>
+    </div>
+
+    <div id="blocDemonstration">
+      <p><strong>1. Fonctions réciproques et symétrie :</strong> Pour tout $x \in \mathbb{R}$ et tout $y \in ]0 ; +\infty[$, on a l'équivalence fondamentale :</p>
+      <p>$$y = e^x \iff x = \ln(y)$$</p>
+      <p>Dans un repère orthonormé $(O, \vec{i}, \vec{j})$, la transformation $(x ; y) \mapsto (y ; x)$ est la symétrie orthogonale d'axe $\Delta : y = x$. Les courbes $\mathcal{C}_{\exp}$ et $\mathcal{C}_{\ln}$ sont donc symétriques par rapport à $\Delta$.</p>
+
+      <p style="margin-top: 8px;"><strong>2. Tangentes remarquables et position par rapport aux tangentes :</strong></p>
+      <ul style="margin: 6px 0 10px 24px;">
+        <li>En $x = 0$, la tangente à $\mathcal{C}_{\exp}$ a pour équation $y = x + 1$, et pour tout $x \in \mathbb{R}$ : <strong>$e^x \ge x + 1 > x$</strong>.</li>
+        <li>En $x = 1$, la tangente à $\mathcal{C}_{\ln}$ a pour équation $y = x - 1$, et pour tout $x > 0$ : <strong>$\ln(x) \le x - 1 < x$</strong>.</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  function dessinerExpLn() {
+    const cv = document.getElementById("cvExpLn");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    const a = parseFloat(document.getElementById("sliderA").value);
+    const ea = Math.exp(a);
+
+    document.getElementById("lblA").textContent = a.toFixed(2);
+    document.getElementById("valMX").textContent = a.toFixed(2);
+    document.getElementById("valMY").textContent = ea.toFixed(2);
+    document.getElementById("valM2X").textContent = ea.toFixed(2);
+    document.getElementById("valM2Y").textContent = a.toFixed(2);
+    document.getElementById("valPente1").textContent = ea.toFixed(2);
+    document.getElementById("valPente2").textContent = (1 / ea).toFixed(2);
+
+    const minV = -2.5, maxV = 5.5;
+    const pad = 34;
+    const W = cv.width - 2 * pad;
+    const H = cv.height - 2 * pad;
+
+    const toPxX = (x) => pad + ((x - minV) / (maxV - minV)) * W;
+    const toPxY = (y) => pad + H - ((y - minV) / (maxV - minV)) * H;
+
+    // Grille
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    for (let g = -2; g <= 5; g++) {
+      ctx.beginPath(); ctx.moveTo(toPxX(g), pad); ctx.lineTo(toPxX(g), pad + H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad, toPxY(g)); ctx.lineTo(pad + W, toPxY(g)); ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(toPxX(0), pad); ctx.lineTo(toPxX(0), pad + H);
+    ctx.moveTo(pad, toPxY(0)); ctx.lineTo(pad + W, toPxY(0));
+    ctx.stroke();
+
+    // Droite Δ : y = x (pointillés gris foncé)
+    ctx.save();
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = "#64748b";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(toPxX(minV), toPxY(minV));
+    ctx.lineTo(toPxX(maxV), toPxY(maxV));
+    ctx.stroke();
+    ctx.restore();
+
+    // Courbe exp(x) (bleue)
+    ctx.strokeStyle = "#2563eb";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    let started = false;
+    for (let x = minV; x <= 1.75; x += 0.03) {
+      const y = Math.exp(x);
+      if (y >= minV && y <= maxV) {
+        if (!started) { ctx.moveTo(toPxX(x), toPxY(y)); started = true; }
+        else ctx.lineTo(toPxX(x), toPxY(y));
+      }
+    }
+    ctx.stroke();
+
+    // Courbe ln(x) (verte)
+    ctx.strokeStyle = "#0f766e";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    started = false;
+    for (let x = 0.08; x <= maxV; x += 0.03) {
+      const y = Math.log(x);
+      if (y >= minV && y <= maxV) {
+        if (!started) { ctx.moveTo(toPxX(x), toPxY(y)); started = true; }
+        else ctx.lineTo(toPxX(x), toPxY(y));
+      }
+    }
+    ctx.stroke();
+
+    // Tangente à exp en a : y = ea*(x - a) + ea
+    ctx.strokeStyle = "rgba(37, 99, 235, 0.55)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(toPxX(a - 1.2), toPxY(ea * (-1.2) + ea));
+    ctx.lineTo(toPxX(a + 1.2), toPxY(ea * (1.2) + ea));
+    ctx.stroke();
+
+    // Tangente à ln en ea : y = (1/ea)*(x - ea) + a
+    ctx.strokeStyle = "rgba(15, 118, 110, 0.55)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(toPxX(ea - 1.4), toPxY((1 / ea) * (-1.4) + a));
+    ctx.lineTo(toPxX(ea + 1.4), toPxY((1 / ea) * (1.4) + a));
+    ctx.stroke();
+
+    // Segment [MM'] reliant les deux symétriques
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = "#d97706";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(toPxX(a), toPxY(ea));
+    ctx.lineTo(toPxX(ea), toPxY(a));
+    ctx.stroke();
+    ctx.restore();
+
+    // Points M et M'
+    function drawPt(x, y, col, label, dx, dy) {
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(toPxX(x), toPxY(y), 6, 0, 2 * Math.PI); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px Segoe UI";
+      ctx.fillText(label, toPxX(x) + dx, toPxY(y) + dy);
+    }
+    drawPt(a, ea, "#1e3a8a", "M", -22, -8);
+    drawPt(ea, a, "#0f766e", "M'", 10, 14);
+
+    // Légendes
+    ctx.font = "bold 12px Segoe UI";
+    ctx.fillStyle = "#2563eb"; ctx.fillText("C_exp : y = e^x", pad + 8, pad + 16);
+    ctx.fillStyle = "#0f766e"; ctx.fillText("C_ln : y = ln(x)", pad + 115, pad + 16);
+    ctx.fillStyle = "#64748b"; ctx.fillText("Δ : y = x", pad + 225, pad + 16);
+  }
+
+  function fixerA(val) {
+    document.getElementById("sliderA").value = val.toFixed(2);
+    dessinerExpLn();
+  }
+
+  function toggleModeClasse() {
+    document.body.classList.toggle("mode-classe");
+    const btn = document.getElementById("btnModeClasse");
+    btn.classList.toggle("active");
+    btn.textContent = document.body.classList.contains("mode-classe")
+      ? "🖥️ Quitter Mode Vidéoprojecteur"
+      : "🖥️ Mode Vidéoprojecteur (Classe)";
+  }
+
+  function verifierQCM(btn, numQ, estCorrect, message) {
+    const parent = btn.parentElement;
+    parent.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("correct", "wrong"));
+    btn.classList.add(estCorrect ? "correct" : "wrong");
+
+    const fb = document.getElementById("fb" + numQ);
+    fb.style.display = "block";
+    fb.className = "feedback " + (estCorrect ? "ok" : "err");
+    fb.textContent = (estCorrect ? "✔ " : "✖ ") + message;
+  }
+
+  function toggleDemonstration() {
+    const bloc = document.getElementById("blocDemonstration");
+    const btn = document.getElementById("btnReveal");
+    const visible = (bloc.style.display === "block");
+    bloc.style.display = visible ? "none" : "block";
+    btn.textContent = visible
+      ? "👁️ Afficher la synthèse complète"
+      : "🙈 Masquer la synthèse";
+    if (!visible && window.renderMathInElement) {
+      renderMathInElement(bloc, {delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}]});
+    }
+  }
+
+  dessinerExpLn();
+</script>
+</body>
+</html>
+
